@@ -1,934 +1,1243 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>RehabTrack Full Body — Physio, Joint Movement & Anatomy Reference</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<style>
-:root { --teal: #0f766e; --teal-light: #ccfbf1; --slate: #1e293b; }
-body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-.chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:9999px; font-size:11px; font-weight:500; }
-.tab-btn.active { background:#0f766e; color:#fff; }
-.scroll-x { scrollbar-width: none; } .scroll-x::-webkit-scrollbar { display:none; }
-.fade-in { animation: fade .25s ease; } @keyframes fade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
-.ring-timer { transition: stroke-dashoffset .5s linear; }
-details summary::-webkit-details-marker { display:none; }
-.safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 70px); }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RehabTrack | Physiotherapy & Rehabilitation Clinical System</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#8b1e24" />
+  <style>
+    :root {
+      --bg-dark: #0b0f14;
+      --bg-card: #131922;
+      --bg-elevated: #1b2432;
+      --primary: #9e1b24;
+      --primary-light: #d6303c;
+      --accent: #f4ebd9;
+      --text-main: #f5f2eb;
+      --text-muted: #a3aebf;
+      --border: #2a3444;
+      --acute: #e63946;
+      --subacute: #f4a261;
+      --chronic: #2a9d8f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* SPLASH SCREEN */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1e0b0e 0%, #0b0f14 85%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .splash-logo {
+      width: 110px;
+      height: 110px;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 2px solid var(--primary-light);
+      box-shadow: 0 0 35px rgba(214, 48, 60, 0.45);
+      animation: pulseLogo 1.8s infinite ease-in-out;
+      background-color: #131922;
+    }
+
+    .splash-title {
+      margin-top: 20px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+    }
+
+    .splash-title span {
+      color: var(--primary-light);
+    }
+
+    .splash-sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .loader-bar {
+      width: 180px;
+      height: 4px;
+      background: #1f2733;
+      border-radius: 4px;
+      margin-top: 24px;
+      overflow: hidden;
+    }
+
+    .loader-progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+      animation: loadBar 1.8s forwards ease-out;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes loadBar {
+      to { width: 100%; }
+    }
+
+    /* HEADER & NAVIGATION */
+    header {
+      background: rgba(19, 25, 34, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 20px;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--primary-light);
+      object-fit: cover;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand h1 span {
+      color: var(--primary-light);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-light);
+    }
+
+    /* MAIN CONTAINER */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    /* SEARCH & FILTER BAR */
+    .search-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary-light);
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-tags span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tag-pill {
+      background: rgba(158, 27, 36, 0.18);
+      border: 1px solid rgba(214, 48, 60, 0.35);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tag-pill:hover {
+      background: var(--primary);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    select {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    /* GRID & CARDS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-light);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-clinical { background: #1e3a5f; color: #90caf9; }
+    .badge-postural { background: #3d2c1e; color: #ffcc80; }
+    .badge-region { background: #262e3d; color: var(--accent); }
+
+    .card h3 {
+      font-size: 1.18rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .layman-terms {
+      font-size: 0.84rem;
+      color: #ff8a93;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #731219);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    /* MODAL FOR DETAILED TREATMENT PLAN */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.86);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    .close-modal {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .phase-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+
+    .phase-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .phase-btn.active[data-phase="acute"] { background: var(--acute); color: #fff; border-color: var(--acute); }
+    .phase-btn.active[data-phase="subacute"] { background: var(--subacute); color: #111; border-color: var(--subacute); }
+    .phase-btn.active[data-phase="chronic"] { background: var(--chronic); color: #fff; border-color: var(--chronic); }
+
+    .week-block {
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--primary-light);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .week-block h4 {
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .week-block ul {
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* EXERCISE 2D DIAGRAM & VIDEO */
+    .svg-stage {
+      background: #0d1219;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #c4302b;
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .video-link:hover {
+      background: #e03e38;
+    }
+
+    /* ANATOMY & MOVEMENTS TABLE */
+    .anatomy-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .anatomy-table th, .anatomy-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .anatomy-table th {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800">
-<!-- Header -->
-<header class="bg-teal-700 text-white sticky top-0 z-40 shadow">
-<div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-<div class="flex items-center gap-2">
-<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke
-linejoin="round"><path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M8 22l2-8-3-2V9h10v3l-3 2 2 8"/><path d="M5 9l3 3M19 9l
-3 3"/></svg>
-<div>
-<h1 class="font-bold text-lg leading-tight">RehabTrack <span class="font-light">Full Body</span></h1>
-<p class="text-[11px] text-teal-100 -mt-0.5">Physio · Joint Movement · Anatomy Reference</p>
-</div>
-</div>
-<button onclick="openDisclaimer()" class="text-xs bg-teal-800/60 hover:bg-teal-800 px-3 py-1.5 rounded-full border border-teal
-500/50">⚠ Safety</button>
-</div>
-</header>
-<!-- Disclaimer banner -->
-<div id="banner" class="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs">
-<div class="max-w-5xl mx-auto px-4 py-2 flex gap-2 items-start">
-<span class="text-base leading-none">⚠</span>
-<p><strong>Educational guidance only — not a substitute for assessment by a qualified clinician.</strong> Stop immediately if you 
-experience sharp or radiating pain, numbness, tingling, or dizziness. <button onclick="openDisclaimer()" class="underline font
-medium">Read full disclaimer</button></p>
-</div>
-</div>
-<main class="max-w-5xl mx-auto px-4 pt-4 safe-bottom">
-<!-- ============ LIBRARY VIEW ============ -->
-<section id="view-library" class="view fade-in">
-<div class="sticky top-[60px] z-30 bg-slate-100 pb-2 -mx-4 px-4 pt-1">
-<div class="relative">
-<svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="18" height="18" viewBox="0 0 24 24" fill="none" 
-stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-<input id="search" type="search" placeholder="Search movement, bone, muscle, region…" class="w-full pl-10 pr-4 py-2.5 
-rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" oninput="render()">
-</div>
-<div class="flex gap-2 mt-2 overflow-x-auto scroll-x" id="region-chips"></div>
-<div class="grid grid-cols-3 gap-2 mt-2">
-<select id="f-move" onchange="render()" class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-2 focus:ring-2 
-focus:ring-teal-500 outline-none"><option value="">All movements</option></select>
-<select id="f-bone" onchange="render()" class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-2 focus:ring-2 
-focus:ring-teal-500 outline-none"><option value="">All bones</option></select>
-<select id="f-muscle" onchange="render()" class="text-xs rounded-lg border border-slate-300 bg-white px-2 py-2 focus:ring-2 
-focus:ring-teal-500 outline-none"><option value="">All muscles</option></select>
-</div>
-<div class="flex items-center justify-between mt-2 text-xs text-slate-500">
-<span id="count"></span>
-<button onclick="clearFilters()" class="text-teal-700 font-medium">Clear filters</button>
-</div>
-</div>
-<div id="cards" class="grid gap-3 sm:grid-cols-2 mt-2"></div>
-</section>
-<!-- ============ ROUTINE VIEW ============ -->
-<section id="view-routine" class="view hidden fade-in">
-<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-<div class="flex items-center justify-between">
-<h2 class="font-bold text-slate-800 text-lg">Routine Builder</h2>
-<span id="routine-count" class="chip bg-teal-100 text-teal-800">0 exercises</span>
-</div>
-<div class="mt-3 flex gap-2 text-sm">
-<label class="flex-1 cursor-pointer">
-<input type="radio" name="mode" value="sequence" class="peer hidden" checked onchange="saveRoutine()">
-<div class="peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 border border-slate-300 rounded
-xl p-2.5 text-center">
-<div class="font-semibold">▶ Sequence</div><div class="text-[11px] opacity-80">Auto-advance through all</div>
-</div>
-</label>
-<label class="flex-1 cursor-pointer">
-<input type="radio" name="mode" value="single" class="peer hidden" onchange="saveRoutine()">
-<div class="peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 border border-slate-300 rounded
-xl p-2.5 text-center">
-<div class="font-semibold">◼ One-by-one</div><div class="text-[11px] opacity-80">Pick one, time it, log it</div>
-</div>
-</label>
-</div>
-<div id="routine-list" class="mt-4 space-y-2"></div>
-<div class="mt-4 flex gap-2">
-<button onclick="startWorkout()" id="btn-start-workout" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white rounded-xl py-3 
-font-semibold disabled:opacity-40">Start Workout</button>
-<button onclick="clearRoutine()" class="px-4 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate
-50">Clear</button>
-</div>
-</div>
-</section>
-<!-- ============ TIMER VIEW ============ -->
-<section id="view-timer" class="view hidden fade-in">
-<div id="timer-empty" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center text-slate-500">
-<div class="text-4xl mb-2">⏱</div>
-<p class="font-medium">No active workout.</p>
-<p class="text-sm mt-1">Add exercises from the Library and press <em>Start Workout</em> in Routine.</p>
-<button onclick="showView('library')" class="mt-4 bg-teal-700 text-white px-4 py-2 rounded-xl text-sm">Browse Library</button>
-</div>
-<div id="timer-active" class="hidden">
-<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-<div class="flex items-center justify-between text-xs text-slate-500">
-<span id="t-progress">Exercise 1 of 1</span>
-<span id="t-region" class="chip bg-slate-100 text-slate-600"></span>
-</div>
-<h2 id="t-name" class="font-bold text-xl mt-1 text-slate-800"></h2>
-<p id="t-move" class="text-sm text-teal-700 font-medium"></p>
-<div class="flex flex-col items-center my-5">
-<div class="relative w-52 h-52">
-<svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-<circle cx="60" cy="60" r="52" stroke="#e2e8f0" stroke-width="10" fill="none"/>
-<circle id="ring" cx="60" cy="60" r="52" stroke="#0f766e" stroke-width="10" fill="none" stroke-linecap="round" stroke
-dasharray="326.7" stroke-dashoffset="0" class="ring-timer"/>
-</svg>
-<div class="absolute inset-0 flex flex-col items-center justify-center">
-<div id="t-phase" class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Hold</div>
-<div id="t-clock" class="text-5xl font-bold tabular-nums text-slate-800">00</div>
-<div id="t-sub" class="text-sm text-slate-500 mt-1">Set 1/3 · Rep 1/10</div>
-</div>
-</div>
-</div>
-<div class="grid grid-cols-4 gap-2 text-center text-xs">
-<div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Sets</div><div class="flex items-center justify-center gap-1 
-mt-1"><button onclick="adj('sets',-1)" class="w-6 h-6 rounded bg-white border">−</button><b id="p-sets">3</b><button 
-onclick="adj('sets',1)" class="w-6 h-6 rounded bg-white border">+</button></div></div>
-<div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Reps</div><div class="flex items-center justify-center gap
-1 mt-1"><button onclick="adj('reps',-1)" class="w-6 h-6 rounded bg-white border">−</button><b id="p-reps">10</b><button 
-onclick="adj('reps',1)" class="w-6 h-6 rounded bg-white border">+</button></div></div>
-<div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Hold s</div><div class="flex items-center justify-center 
-gap-1 mt-1"><button onclick="adj('hold',-1)" class="w-6 h-6 rounded bg-white border">−</button><b id="p-hold">5</b><button 
-onclick="adj('hold',1)" class="w-6 h-6 rounded bg-white border">+</button></div></div>
-<div class="bg-slate-50 rounded-lg p-2"><div class="text-slate-500">Rest s</div><div class="flex items-center justify-center 
-gap-1 mt-1"><button onclick="adj('rest',-5)" class="w-6 h-6 rounded bg-white border">−</button><b id="p-rest">30</b><button 
-onclick="adj('rest',5)" class="w-6 h-6 rounded bg-white border">+</button></div></div>
-</div>
-<div class="grid grid-cols-4 gap-2 mt-4">
-<button onclick="toggleTimer()" id="btn-toggle" class="col-span-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl py-3 font
-semibold">▶ Start</button>
-<button onclick="nextStep()" class="bg-slate-700 text-white rounded-xl py-3 font-semibold">Next ⏭</button>
-<button onclick="resetTimer()" class="border border-slate-300 rounded-xl py-3 font-semibold text-slate-600">Reset</button>
-</div>
-<div class="flex gap-2 mt-2">
-<button onclick="prevExercise()" class="flex-1 text-xs py-2 border border-slate-200 rounded-lg text-slate-600">← Prev 
-exercise</button>
-<button onclick="nextExercise()" class="flex-1 text-xs py-2 border border-slate-200 rounded-lg text-slate-600">Skip exercise 
-→</button>
-<button onclick="finishWorkout()" class="flex-1 text-xs py-2 bg-teal-50 border border-teal-200 rounded-lg text-teal-800 font
-medium">Finish & Log</button>
-</div>
-</div>
-<details class="bg-white rounded-2xl shadow-sm border border-slate-200 mt-3">
-<summary class="p-4 cursor-pointer font-semibold text-sm flex justify-between">Instructions & form cues <span>▾</span>
-</summary>
-<div class="px-4 pb-4 text-sm" id="t-details"></div>
-      </details>
+<body>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <img src="./icon-192.png" alt="RehabTrack Logo" class="splash-logo" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%239e1b24%22/><path d=%22M50 22v56M22 50h56%22 stroke=%22%23f4ebd9%22 stroke-width=%2212%22 stroke-linecap=%22round%22/></svg>'" />
+    <div class="splash-title">Rehab<span>Track</span></div>
+    <div class="splash-sub">Clinical Physiotherapy & Rehabilitation Protocol System</div>
+    <div class="loader-bar"><div class="loader-progress"></div></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon-192.png" alt="RehabTrack Icon" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%239e1b24%22/><path d=%22M50 22v56M22 50h56%22 stroke=%22%23f4ebd9%22 stroke-width=%2212%22 stroke-linecap=%22round%22/></svg>'" />
+        <h1>Rehab<span>Track</span></h1>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('disorders', this)">Disorders & Weekly Plans</button>
+        <button class="nav-btn" onclick="switchTab('exercises', this)">2D Exercises & Videos</button>
+        <button class="nav-btn" onclick="switchTab('anatomy', this)">Body Movements & Anatomy</button>
+      </nav>
     </div>
-  </section>
-  <!-- ============ LOG VIEW ============ -->
-  <section id="view-log" class="view hidden fade-in">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-      <h2 class="font-bold text-lg">Pain & Session Log</h2>
-      <p class="text-xs text-slate-500">Rate pain 0 (none) – 10 (worst imaginable). Stored locally on this device.</p>
-      <form id="log-form" onsubmit="saveLog(event)" class="mt-3 space-y-3">
-        <div>
-          <label class="text-xs font-medium text-slate-600">Session / exercise</label>
-          <input id="log-title" class="w-full mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="e.g. Morning knee 
-routine" required>
+  </header>
+
+  <main>
+    <!-- TAB 1: DISORDERS & WEEKLY TREATMENT PLANS -->
+    <section id="tab-disorders" class="section-view active">
+      <div class="search-section">
+        <div class="search-box">
+          <input type="text" id="disorderSearch" placeholder="Search clinical term (e.g., Osteoarthritis, Sciatica) OR common pain (e.g., lower leg pain, sitting pain, upper arm pain)..." oninput="renderDisorders()" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="quick-tags">
+          <span>Common Searches:</span>
+          <span class="tag-pill" onclick="quickFilter('Lower leg pain')">Lower leg pain</span>
+          <span class="tag-pill" onclick="quickFilter('Upper leg pain')">Upper leg pain</span>
+          <span class="tag-pill" onclick="quickFilter('Upper arm pain')">Upper arm pain</span>
+          <span class="tag-pill" onclick="quickFilter('Pain while sitting')">Pain while sitting</span>
+          <span class="tag-pill" onclick="quickFilter('Pain while walking')">Pain while walking</span>
+          <span class="tag-pill" onclick="quickFilter('Pain in side lying')">Pain in side lying</span>
+          <span class="tag-pill" onclick="quickFilter('Knee joint pain')">Knee joint pain</span>
+          <span class="tag-pill" onclick="quickFilter('Heel pain')">Heel pain</span>
+        </div>
+        <div class="filter-row">
+          <select id="categoryFilter" onchange="renderDisorders()">
+            <option value="ALL">All Disorder Types (Clinical + Postural)</option>
+            <option value="Clinical">Clinical & Musculoskeletal Disorders</option>
+            <option value="Postural">Postural & Positional Disorders</option>
+          </select>
+          <select id="regionFilter" onchange="renderDisorders()">
+            <option value="ALL">All Body Regions</option>
+            <option value="Cervical & Head">Cervical & Head</option>
+            <option value="Shoulder & Upper Arm">Shoulder & Upper Arm</option>
+            <option value="Elbow, Wrist & Hand">Elbow, Wrist & Hand</option>
+            <option value="Thoracic & Lumbar Spine">Thoracic & Lumbar Spine</option>
+            <option value="Hip & Upper Leg">Hip & Upper Leg</option>
+            <option value="Knee & Lower Leg">Knee & Lower Leg</option>
+            <option value="Ankle & Foot">Ankle & Foot</option>
+            <option value="Systemic / Bone">Systemic / Bone & Joint</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="disordersGrid" class="grid"></div>
+    </section>
+
+    <!-- TAB 2: 2D EXERCISES & VIDEO TUTORIALS -->
+    <section id="tab-exercises" class="section-view">
+      <div class="search-section">
+        <div class="search-box">
+          <input type="text" id="exerciseSearch" placeholder="Search exercises by name, target muscle, or body joint..." oninput="renderExercises()" />
+        </div>
+      </div>
+      <div id="exercisesGrid" class="grid"></div>
+    </section>
+
+    <!-- TAB 3: HUMAN BODY MOVEMENTS & ANATOMY -->
+    <section id="tab-anatomy" class="section-view">
+      <div class="search-section">
+        <h2 style="color: var(--accent); margin-bottom: 6px;">Human Kinesiology: Joint Movements, Planes & Primary Movers</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Complete anatomical reference of human body joint actions, normal Range of Motion (ROM), and prime mover muscles.</p>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="anatomy-table">
+          <thead>
+            <tr>
+              <th>Joint / Region</th>
+              <th>Anatomical Movement</th>
+              <th>Plane & Axis</th>
+              <th>Normal ROM</th>
+              <th>Primary Mover Muscles</th>
+            </tr>
+          </thead>
+          <tbody id="anatomyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- TREATMENT PROTOCOL MODAL -->
+  <div id="protocolModal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <div class="modal-box">
+      <button class="close-modal" onclick="closeModal()">&times;</button>
+      <div id="modalHeader"></div>
+      <div class="phase-tabs">
+        <button class="phase-btn active" data-phase="acute" onclick="selectPhase('acute')">Acute Phase (0–2 Wks)</button>
+        <button class="phase-btn" data-phase="subacute" onclick="selectPhase('subacute')">Sub-Acute Phase (2–6 Wks)</button>
+        <button class="phase-btn" data-phase="chronic" onclick="selectPhase('chronic')">Chronic Phase (6+ Wks)</button>
+      </div>
+      <div id="phaseContent"></div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration skipped:', err));
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('splash-screen').classList.add('hidden');
+      }, 1900);
+      renderDisorders();
+      renderExercises();
+      renderAnatomy();
+    });
+
+    const disordersDB = [
+      {
+        id: 'oa-knee',
+        clinicalName: 'Knee Osteoarthritis (Gonarthrosis)',
+        laymanTerms: 'Knee joint pain, stiffness after sitting, grinding knee pain while walking or climbing stairs',
+        type: 'Clinical',
+        region: 'Knee & Lower Leg',
+        anatomy: 'Degeneration of articular cartilage in the tibiofemoral and patellofemoral joints, subchondral sclerosis, and osteophyte formation.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Pain & Effusion Control', details: ['Cryotherapy (ice pack) for 15 mins 3x/day to reduce joint effusion.', 'Isometric Quadriceps Sets (10 sec hold x 10 reps, 3 sets/day).', 'Ankle pumps & gentle Heel Slides within pain-free range.'] },
+            { week: 'Week 2: Unloaded Mobility', details: ['Straight Leg Raises (SLR) in supine (3 sets x 10 reps).', 'Seated knee flexion/extension active-assisted ROM.', 'Patient education on joint unloading and avoiding deep squatting.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Closed-Chain Strengthening', details: ['Mini Wall Squats (0°–30° flexion) 3 sets x 10 reps.', 'Terminal Knee Extension (TKE) with resistance band.', 'Stationary cycling with minimal resistance for 10–15 mins.'] },
+            { week: 'Week 4: Hip & Pelvis Stabilization', details: ['Side-lying Hip Abduction (Clamshells & straight leg) to reduce medial knee varus load.', 'Step-ups onto a 4-inch block with controlled eccentric lowering.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Functional Endurance', details: ['Progressive resistance leg press (pain-free arc).', 'Single-leg balance proprioception training on firm and foam surfaces.'] },
+            { week: 'Week 7+: Long-Term Joint Maintenance', details: ['Brisk walking or aquatic therapy 30 mins 4x/week.', 'Weight management & ongoing quadriceps/gluteal strengthening maintenance.'] }
+          ]
+        }
+      },
+      {
+        id: 'ra-systemic',
+        clinicalName: 'Rheumatoid Arthritis (Polyarticular Synovitis)',
+        laymanTerms: 'Morning hand & finger stiffness, symmetrical joint swelling, aching wrists, knees and feet',
+        type: 'Clinical',
+        region: 'Systemic / Bone',
+        anatomy: 'Autoimmune chronic synovial membrane inflammation causing pannus formation, joint capsule laxity, and tendon tenosynovitis.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Flare-Up Protection', details: ['Rest inflamed joints; apply cold packs for hot swollen joints or warm paraffin bath for non-acute morning stiffness.', 'Gentle passive/active-assisted ROM once daily to prevent contractures.'] },
+            { week: 'Week 2: Isometric Preservation', details: ['Sub-maximal isometric holds for intrinsics, quadriceps, and deltoids (no joint shear).', 'Joint protection education (use larger joints to carry loads, avoid ulnar deviation forces).'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Tendon Gliding & Mobility', details: ['Tendon gliding exercises for hand flexors/extensors (hook, fist, tabletop).', 'Gentle wrist circumduction and ankle mobility drills.'] },
+            { week: 'Week 4: Low-Impact Conditioning', details: ['Hydrotherapy / warm pool walking for 15–20 mins.', 'Light elastic band exercises avoiding painful end-ranges.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Aerobic & Grip Endurance', details: ['Soft therapy putty squeezing for functional grip without MCP hyperflexion.', 'Recumbent cycling or elliptical training 20–30 mins 3x/week.'] },
+            { week: 'Week 7+: Deformity Prevention', details: ['Custom resting hand/wrist splinting during flare-ups.', 'Lifelong low-impact aerobic + isometric strength routine.'] }
+          ]
+        }
+      },
+      {
+        id: 'osteoporosis',
+        clinicalName: 'Osteoporosis & Osteopenia',
+        laymanTerms: 'Weak fragile bones, stooped upper back posture, generalized spine ache, high fracture risk',
+        type: 'Clinical',
+        region: 'Systemic / Bone',
+        anatomy: 'Decreased bone mineral density (BMD T-score <= -2.5) and microarchitectural deterioration of trabecular bone in vertebrae, femoral neck, and distal radius.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Spinal Safety & Posture', details: ['Strict avoidance of loaded spinal flexion, crunches, and extreme twisting.', 'Gentle supine thoracic extension over a rolled towel (5 mins).'] },
+            { week: 'Week 2: Gentle Weight-Bearing', details: ['Supported standing posture drills against a wall.', 'Short-bout flat-ground walking (10–15 mins 2x/day).'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Axial Loading & Back Extensors', details: ['Prone thoracic extension lifts (strengthening erector spinae to prevent kyphosis).', 'Seated or standing scapular retraction rows with light resistance band.'] },
+            { week: 'Week 4: Hip & Femoral Neck Loading', details: ['Standing hip abduction, extension, and heel raises holding counter support.', 'Sit-to-stand repetitions from a standard chair (3 sets x 8–10 reps).'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Progressive Resistance & Balance', details: ['Progressive resistance training (dumbbells/bands) targeting spine and hip.', 'Tandem stance and single-leg balance drills for fall prevention.'] },
+            { week: 'Week 7+: Osteogenic Maintenance', details: ['Brisk weight-bearing walking, stair climbing, or low-impact heel drops.', 'Home hazard modification and continuous postural extensor program.'] }
+          ]
+        }
+      },
+      {
+        id: 'adhesive-capsulitis',
+        clinicalName: 'Adhesive Capsulitis (Frozen Shoulder)',
+        laymanTerms: 'Upper arm pain, severe shoulder stiffness, inability to reach overhead or behind back, pain sleeping on affected side',
+        type: 'Clinical',
+        region: 'Shoulder & Upper Arm',
+        anatomy: 'Fibrotic contracture and thickening of the glenohumeral joint capsule and coracohumeral ligament restricting external rotation and abduction.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Freezing Stage Pain Relief', details: ['Moist heat before gentle movement; TENS for night pain modulation.', 'Codman Pendulum Exercises (clockwise/counterclockwise 2 mins, 3x/day).'] },
+            { week: 'Week 2: Pain-Free Passive ROM', details: ['Supine wand-assisted shoulder flexion and external rotation within comfort.', 'Scapular setting (depression & retraction) to prevent impingement.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Frozen Stage Capsular Stretch', details: ['Wall finger-walk (anterior flexion and lateral abduction) holding end-range 15 secs.', 'Doorway pectoral & anterior capsule stretch.'] },
+            { week: 'Week 4: Inferior & Posterior Glide Mobility', details: ['Cross-body posterior capsule stretch.', 'Towel behind-back internal rotation stretch.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Thawing Stage Rotator Cuff Strength', details: ['Isometric and isotonic external/internal rotation with resistance band.', 'Scapular upward rotation drills (wall slides with lift-off).'] },
+            { week: 'Week 7+: Full Overhead Function', details: ['Dumbbell scaption (raising arm in scapular plane) 3 sets x 12 reps.', 'Functional overhead reaching and thoracic extension mobility.'] }
+          ]
+        }
+      },
+      {
+        id: 'lumbar-radiculopathy',
+        clinicalName: 'Lumbar Disc Herniation & Sciatica',
+        laymanTerms: 'Lower back pain shooting down upper leg and lower leg, numbness or tingling in leg, pain while sitting or bending',
+        type: 'Clinical',
+        region: 'Thoracic & Lumbar Spine',
+        anatomy: 'Posterolateral nucleus pulposus protrusion (commonly L4–L5 or L5–S1) compressing the exiting nerve root and triggering sciatic radicular pain.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Centralization & Decompression', details: ['Prone lying on elbows (McKenzie extension) for 2–3 mins every 2 hours if it centralizes pain.', 'Avoid prolonged sitting, heavy lifting, and lumbar flexion.', 'Short frequent walks (5–10 mins).'] },
+            { week: 'Week 2: Core Bracing & Nerve Desensitization', details: ['Abdominal drawing-in maneuver (Transversus Abdominis activation) in hook-lying.', 'Gentle supine sciatic nerve sliders (non-tensioning).'] }
+          ],
+          subacute: [
+            { week: 'Week 3: McGill Big 3 Core Stabilization', details: ['Bird-Dog (quadruped alternate arm/leg extension) 3 sets x 8 reps.', 'Modified Side Plank (from knees) 15-second holds.'] },
+            { week: 'Week 4: Neutral Spine Movement', details: ['Glute Bridges with neutral pelvis.', 'Hip-hinge mechanics training for safe bending.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Dynamic Load Tolerance', details: ['Dead Bug core stabilization.', 'Step-ups and supported goblet squats maintaining neutral lumbar lordosis.'] },
+            { week: 'Week 7+: Return to Full Activity', details: ['Progressive lifting mechanics and endurance walking/swimming.', 'Ergonomic lumbar support maintenance during sitting.'] }
+          ]
+        }
+      },
+      {
+        id: 'shin-splints',
+        clinicalName: 'Medial Tibial Stress Syndrome (Shin Splints) & Calf Strain',
+        laymanTerms: 'Lower leg pain, front shin pain while running or walking, tight aching calf muscle',
+        type: 'Clinical',
+        region: 'Knee & Lower Leg',
+        anatomy: 'Periosteal inflammation along the posteromedial border of the distal tibia and traction overload of the soleus, tibialis posterior, and gastrocnemius.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Load Reduction & Ice Massage', details: ['Relative rest from running/jumping; ice massage along medial shin for 10 mins.', 'Seated ankle alphabet and gentle non-weight-bearing calf stretches.'] },
+            { week: 'Week 2: Isometric Soleus & Tibialis Activation', details: ['Isometric calf raise holds (30 secs x 4 reps).', 'Towel toe curls to strengthen intrinsic foot arch muscles.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Eccentric Calf & Shin Loading', details: ['Bent-knee eccentric heel drops (targets Soleus) 3 sets x 12 reps.', 'Resisted ankle dorsiflexion and inversion with elastic band.'] },
+            { week: 'Week 4: Single-Leg Kinetic Control', details: ['Single-leg balance on unstable surface (30 secs x 3).', 'Low-impact cycling or pool running.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Graduated Return to Impact', details: ['Walk-jog interval progression on flat soft surface (10% weekly load rule).', 'Pogo hops and double-leg plyometric landings.'] },
+            { week: 'Week 7+: Footwear & Gait Optimization', details: ['Incorporate supportive arch insoles if overpronating.', 'Maintain eccentric gastroc-soleus strength 2x/week.'] }
+          ]
+        }
+      },
+      {
+        id: 'hamstring-quad-strain',
+        clinicalName: 'Hamstring / Quadriceps Myotendinous Strain',
+        laymanTerms: 'Upper leg pain, front thigh or back thigh muscle pull, sharp pain when sprinting or climbing',
+        type: 'Clinical',
+        region: 'Hip & Upper Leg',
+        anatomy: 'Micro-tearing of muscle fibers at the myotendinous junction of the biceps femoris (posterior thigh) or rectus femoris (anterior thigh).',
+        plans: {
+          acute: [
+            { week: 'Week 1: PEACE & LOVE Protection', details: ['Compression wrap, elevation, and pain-free active knee/hip mobility.', 'Sub-maximal pain-free isometric knee flexion/extension at 45° angle.'] },
+            { week: 'Week 2: Controlled Concentric Loading', details: ['Supine bilateral Glute Bridges (short lever).', 'Prone active knee curls without external weight.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Eccentric Lengthening (Askling Protocol)', details: ['Supine Extender exercise (hip flexed 90°, active knee extension).', 'Single-leg bridge progression.'] },
+            { week: 'Week 4: Kinetic Chain Integration', details: ['Romanian Deadlift (RDL) with bodyweight/light dumbbell.', 'Reverse lunges with upright torso.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: High-Speed Eccentric Control', details: ['Assisted Nordic Hamstring lowers (or slider leg curls).', 'Progressive sub-maximal acceleration runs (50% to 75% pace).'] },
+            { week: 'Week 7+: Full Sprinting & Agility', details: ['Full-speed sprint mechanics and deceleration drills.', 'Ongoing weekly eccentric hamstring maintenance.'] }
+          ]
+        }
+      },
+      {
+        id: 'plantar-fasciitis',
+        clinicalName: 'Plantar Fasciopathy (Plantar Fasciitis)',
+        laymanTerms: 'Sharp heel pain with first steps in the morning, bottom of foot arch pain while standing or walking',
+        type: 'Clinical',
+        region: 'Ankle & Foot',
+        anatomy: 'Degenerative micro-tears and collagen thickening at the medial calcaneal tuberosity origin of the plantar aponeurosis.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Morning Pain & Tissue Unloading', details: ['Plantar fascia specific stretch before taking first step out of bed.', 'Frozen water bottle roll under foot arch for 10 mins.', 'Avoid barefoot walking on hard floors.'] },
+            { week: 'Week 2: Gastroc-Soleus Flexibility', details: ['Wall calf stretch (knee straight and knee bent) 30 secs x 3.', 'Short-foot intrinsic arch doming exercises.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Rathleff High-Load Strength Protocol', details: ['Slow heel raises on a step with a rolled towel under big toe (3s up, 2s hold, 3s down) 3 sets x 12 reps every other day.'] },
+            { week: 'Week 4: Ankle & Hip Alignment', details: ['Single-leg balance with arch control.', 'Hip abductor strengthening to control lower limb internal rotation.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Progressive Load Tolerance', details: ['Single-leg weighted towel heel raises (3 sets x 8–10 reps).', 'Gradual increase in daily walking/standing duration.'] },
+            { week: 'Week 7+: Footwear & Maintenance', details: ['Supportive heel-cup footwear and regular calf/plantar mobility.', 'Continue Rathleff protocol 2x/week to prevent recurrence.'] }
+          ]
+        }
+      },
+      {
+        id: 'cervical-spondylosis',
+        clinicalName: 'Cervical Spondylosis & Mechanical Neck Pain',
+        laymanTerms: 'Stiff neck, pain at base of skull, shoulder blade ache, pain looking at phone or computer',
+        type: 'Clinical',
+        region: 'Cervical & Head',
+        anatomy: 'Age- or posture-related cervical intervertebral disc desiccation, facet joint arthropathy, and deep neck flexor inhibition.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Pain Modulation & Gentle Mobility', details: ['Warm compress on upper trapezius/levator scapulae for 15 mins.', 'Gentle cervical rotation and lateral flexion within comfortable ROM.'] },
+            { week: 'Week 2: Deep Neck Flexor Activation', details: ['Supine Chin Tucks (craniocervical flexion) holding 5 secs x 10 reps.', 'Isometric cervical holds in neutral alignment.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Scapular & Thoracic Support', details: ['Seated rows and scapular squeezes with resistance band.', 'Thoracic extension mobilization over chair back.'] },
+            { week: 'Week 4: Upper Trapezius & Levator Stretch', details: ['Gentle seated levator scapulae and upper trapezius stretches (20 secs x 3).', 'Wall angels for scapulothoracic rhythm.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Cervical Endurance', details: ['Prone cobra / Y-T-W scapular endurance drills.', 'Sustained chin tuck with gentle head lift (deep flexor endurance).'] },
+            { week: 'Week 7+: Ergonomic Prevention', details: ['Monitor at eye level; 30-minute micro-break posture reset rule.', 'Ongoing scapular and deep cervical maintenance.'] }
+          ]
+        }
+      },
+      {
+        id: 'tennis-elbow',
+        clinicalName: 'Lateral Epicondylalgia (Tennis Elbow)',
+        laymanTerms: 'Outer elbow pain, forearm ache when gripping, lifting a cup, or twisting a doorknob',
+        type: 'Clinical',
+        region: 'Elbow, Wrist & Hand',
+        anatomy: 'Angiofibroblastic tendinosis of the Extensor Carpi Radialis Brevis (ECRB) origin at the lateral epicondyle of the humerus.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Tendon Pain Inhibition', details: ['Modify gripping tasks (lift with palm facing up).', 'Isometric wrist extension hold (30–45 secs x 4 reps) to reduce tendon pain.'] },
+            { week: 'Week 2: Gentle Forearm Mobility', details: ['Pain-free wrist extensor stretch (elbow straight, gentle wrist flexion).', 'Counterforce forearm brace during unavoidable gripping.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Heavy Slow Eccentric Loading', details: ['Eccentric wrist extension with 1–2 kg dumbbell (use other hand to lift, lower slowly for 4 secs) 3 sets x 12 reps.'] },
+            { week: 'Week 4: Radial/Ulnar Deviation & Supination', details: ['Hammer/rod pronation-supination control drills.', 'Scapular retraction strengthening to unload distal arm.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Grip & Functional Capacity', details: ['Progressive concentric-eccentric wrist curls and grip squeezing.', 'Push-up plus against wall/incline.'] },
+            { week: 'Week 7+: Sport & Work Return', details: ['Gradual return to racket sports or heavy manual tools.', 'Continue eccentric forearm exercises 2x/week.'] }
+          ]
+        }
+      },
+      {
+        id: 'postural-sitting',
+        clinicalName: 'Upper & Lower Crossed Syndrome (Prolonged Sitting Dysfunction)',
+        laymanTerms: 'Pain while sitting, slouched rounded shoulders, lower back ache at desk, stiff neck from computer work',
+        type: 'Postural',
+        region: 'Thoracic & Lumbar Spine',
+        anatomy: 'Tightness of pectorals, upper trapezius, and iliopsoas paired with weakness of deep neck flexors, lower trapezius, serratus anterior, and gluteus maximus.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Postural Decompression & Break Habits', details: ['Set 30-minute timer to stand and perform 5 standing lumbar extensions.', 'Lumbar support cushion placed at L3–L5 level while sitting.'] },
+            { week: 'Week 2: Tight Muscle Release', details: ['Doorway Pectoralis Major/Minor stretch (30 secs x 3).', 'Half-kneeling Hip Flexor (Iliopsoas) stretch (30 secs x 3 each side).'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Postural Stabilizer Activation', details: ['Chin Tucks + Wall Angels (3 sets x 10 reps).', 'Glute Bridges with posterior pelvic tilt focus (3 sets x 12 reps).'] },
+            { week: 'Week 4: Thoracic Mobility & Core', details: ['Quadruped Thoracic Rotation (Open Book) 10 reps each side.', 'Dead Bug core stability against anterior pelvic tilt.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Postural Endurance', details: ['Band Pull-Aparts and Prone Y-T raises (3 sets x 12 reps).', 'Farmer carries for upright spinal endurance.'] },
+            { week: 'Week 7+: Ergonomic Mastery', details: ['90-90-90 sitting posture rule; alternate sitting and standing workstation.', 'Daily 10-minute mobility routine.'] }
+          ]
+        }
+      },
+      {
+        id: 'postural-walking',
+        clinicalName: 'Trendelenburg Gait & Antalgic Walking Dysfunction',
+        laymanTerms: 'Pain while walking, hip drop or limping gait, outer hip and lower back fatigue during walks',
+        type: 'Postural',
+        region: 'Hip & Upper Leg',
+        anatomy: 'Weakness or inhibition of the stance-phase Gluteus Medius and Minimus causing contralateral pelvic drop and compensatory lumbar lateral bending.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Gait Offloading & Neuromuscular Cueing', details: ['Shorten stride length and walk at a comfortable cadence on level ground.', 'Side-lying Clamshells (2 sets x 12 reps) to wake up gluteus medius.'] },
+            { week: 'Week 2: Isometric Pelvic Control', details: ['Standing wall-press isometric hip abduction (push outer knee into wall for 10 secs x 8).', 'Supine pelvic clock mobility drills.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Frontal Plane Strengthening', details: ['Side-lying straight-leg hip abduction (toes slightly turned down) 3 sets x 12 reps.', 'Banded lateral monster walks (10 steps left/right x 3).'] },
+            { week: 'Week 4: Single-Leg Stance Stability', details: ['Single-leg standing balance in front of mirror keeping pelvis level (20 secs x 4).', 'Controlled step-downs from a 4-inch step.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Dynamic Gait Integration', details: ['Single-leg Romanian Deadlift (bodyweight) for hip hinge stability.', 'Brisk walking with conscious gluteal push-off cueing.'] },
+            { week: 'Week 7+: Endurance Walking & Hills', details: ['30–45 min continuous brisk walking without hip drop.', 'Ongoing lateral hip strength maintenance 2x/week.'] }
+          ]
+        }
+      },
+      {
+        id: 'postural-sidelying',
+        clinicalName: 'Greater Trochanteric Pain Syndrome & Side-Lying Positional Compression',
+        laymanTerms: 'Pain in side lying, outer hip pain at night, shoulder compression ache when sleeping on side',
+        type: 'Postural',
+        region: 'Hip & Upper Leg',
+        anatomy: 'Compressive and tensile overload of the gluteus medius/minimus tendons and trochanteric bursa against the iliotibial band during hip adduction in side-lying.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Sleep Position & Compression Elimination', details: ['Place a thick pillow between knees and ankles in side-lying to keep top hip neutral (avoid adduction).', 'Avoid crossing legs while sitting and avoid standing hanging on one hip.'] },
+            { week: 'Week 2: Analgesic Isometric Glute Loading', details: ['Supine isometric hip abduction against a belt/band (30 sec holds x 4) for pain relief.'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Controlled Tendon Loading', details: ['Supine Glute Bridges with light band around knees (3 sets x 12 reps).', 'Seated hip external rotation with resistance band.'] },
+            { week: 'Week 4: Scapular & Side-Lying Shoulder Alignment', details: ['For side-lying shoulder pain: hug a pillow in front of chest to prevent humeral internal rotation; perform scapular retractions.'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Progressive Abductor Strength', details: ['Standing cable/band hip abduction and side-plank from knees.', 'Split squats focusing on knee-over-second-toe alignment.'] },
+            { week: 'Week 7+: Pain-Free Sleep & Activity', details: ['Gradual return to side-lying without flare-ups; maintain pillow support as needed.', 'Weekly gluteal & scapular stability routine.'] }
+          ]
+        }
+      },
+      {
+        id: 'postural-standing',
+        clinicalName: 'Lumbar Hyperlordosis & Sway-Back Standing Pain',
+        laymanTerms: 'Lower back pain while standing still, arched lower back fatigue, aching back while cooking or queuing',
+        type: 'Postural',
+        region: 'Thoracic & Lumbar Spine',
+        anatomy: 'Excessive anterior pelvic tilt driven by tight hip flexors/lumbar erectors and weak abdominals/gluteals causing facet joint compression in standing.',
+        plans: {
+          acute: [
+            { week: 'Week 1: Standing Unloading Strategies', details: ['Use a small footrest (4–6 inches) under one foot while standing at counters to posteriorly tilt pelvis.', 'Supine knees-to-chest gentle lumbar decompression (20 secs x 3).'] },
+            { week: 'Week 2: Pelvic Tilt Awareness', details: ['Hook-lying Pelvic Tilts (flattening lower back gently into mat) 3 sets x 12 reps.', 'Kneeling hip flexor stretch (30 secs each side).'] }
+          ],
+          subacute: [
+            { week: 'Week 3: Anterior Core & Gluteal Co-Contraction', details: ['Dead Bug exercise keeping lumbar spine flat (3 sets x 8 each side).', 'Posterior-tilt Glute Bridges (3 sets x 12 reps).'] },
+            { week: 'Week 4: Standing Neutral Alignment', details: ['Wall-standing posture alignment (occiput, thoracic spine, and sacrum touching wall with 2-finger lumbar gap).'] }
+          ],
+          chronic: [
+            { week: 'Week 5–6: Anti-Extension Core Endurance', details: ['Front Plank on forearms with glutes squeezed (20–30 secs x 3).', 'Goblet squats with neutral pelvis.'] },
+            { week: 'Week 7+: Prolonged Standing Tolerance', details: ['30+ minutes pain-free standing tolerance with active core-glute bracing.', 'Daily hip flexor stretch and core maintenance.'] }
+          ]
+        }
+      }
+    ];
+
+    const exercisesDB = [
+      {
+        name: 'Isometric Quadriceps Sets',
+        region: 'Knee & Lower Leg',
+        muscles: 'Quadriceps Femoris (VMO, Rectus Femoris, Vastus Lateralis)',
+        steps: [
+          'Sit or lie flat with your affected leg extended straight on a firm surface.',
+          'Place a small rolled towel directly under the back of your knee.',
+          'Tighten the top thigh muscle and press the back of your knee firmly down into the towel.',
+          'Hold the contraction for 5–10 seconds while breathing normally, then relax. Repeat 10–15 times.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=quadriceps+sets+physiotherapy+exercise',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <line x1="20" y1="105" x2="240" y2="105" stroke="#2a3444" stroke-width="3"/>
+          <circle cx="55" cy="45" r="12" fill="#f4ebd9"/>
+          <path d="M55 57 L55 95 L135 95 L215 95" fill="none" stroke="#90caf9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="135" cy="100" r="6" fill="#f4a261"/>
+          <path d="M135 72 L135 88" stroke="#e63946" stroke-width="3"/>
+          <text x="115" y="65" fill="#ff8a93" font-size="11" font-weight="bold">Press Down</text>
+        </svg>`
+      },
+      {
+        name: 'Codman Pendulum Exercise',
+        region: 'Shoulder & Upper Arm',
+        muscles: 'Glenohumeral Capsule, Supraspinatus, Deltoid (Passive Gravity Distraction)',
+        steps: [
+          'Stand beside a table and lean forward, supporting your body with your unaffected hand.',
+          'Let your affected arm hang completely relaxed straight down toward the floor.',
+          'Gently shift your body weight to make the hanging arm swing in small circles (clockwise & counterclockwise).',
+          'Perform for 1–2 minutes without actively lifting with shoulder muscles.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=codman+pendulum+shoulder+exercise+physiotherapy',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <rect x="40" y="65" width="55" height="45" fill="none" stroke="#2a3444" stroke-width="3"/>
+          <circle cx="135" cy="35" r="11" fill="#f4ebd9"/>
+          <path d="M90 110 L95 65 L125 45 L80 65" fill="none" stroke="#90caf9" stroke-width="7" stroke-linecap="round"/>
+          <line x1="125" y1="45" x2="125" y2="102" stroke="#d6303c" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="125" cy="105" rx="22" ry="6" fill="none" stroke="#f4a261" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="152" y="95" fill="#f4ebd9" font-size="11">Passive Circles</text>
+        </svg>`
+      },
+      {
+        name: 'McKenzie Prone Extension (Press-Up)',
+        region: 'Thoracic & Lumbar Spine',
+        muscles: 'Lumbar Multifidus, Erector Spinae, Anterior Longitudinal Ligament',
+        steps: [
+          'Lie flat on your stomach (prone) with palms placed under your shoulders.',
+          'Keep your pelvis, hips, and legs completely relaxed on the mat.',
+          'Press through your hands to gently lift your upper chest while keeping hips down.',
+          'Hold at the top for 2 seconds, lower slowly, and repeat 10 times.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=mckenzie+prone+press+up+lumbar+extension+exercise',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <line x1="20" y1="108" x2="240" y2="108" stroke="#2a3444" stroke-width="3"/>
+          <circle cx="195" cy="40" r="11" fill="#f4ebd9"/>
+          <path d="M40 100 L125 100 Q155 95 182 52" fill="none" stroke="#90caf9" stroke-width="8" stroke-linecap="round"/>
+          <path d="M175 62 L175 102" stroke="#f4ebd9" stroke-width="6" stroke-linecap="round"/>
+          <path d="M148 75 L158 55" stroke="#e63946" stroke-width="3"/>
+          <text x="95" y="45" fill="#ff8a93" font-size="11" font-weight="bold">Hips Relaxed Down</text>
+        </svg>`
+      },
+      {
+        name: 'Glute Bridge (Pelvic Stabilization)',
+        region: 'Hip & Upper Leg',
+        muscles: 'Gluteus Maximus, Hamstrings, Transversus Abdominis',
+        steps: [
+          'Lie on your back with knees bent at 90° and feet flat hip-width apart.',
+          'Engage your core and squeeze your glutes to lift your hips until knees, hips, and shoulders form a straight line.',
+          'Avoid arching your lower back excessively at the top.',
+          'Hold for 3 seconds, lower slowly, and perform 3 sets of 12 repetitions.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=glute+bridge+physiotherapy+form+guide',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <line x1="20" y1="108" x2="240" y2="108" stroke="#2a3444" stroke-width="3"/>
+          <circle cx="52" cy="95" r="10" fill="#f4ebd9"/>
+          <path d="M65 100 L140 62 L185 102" fill="none" stroke="#90caf9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M135 88 L135 68" stroke="#2a9d8f" stroke-width="3"/>
+          <text x="108" y="45" fill="#80cbc4" font-size="11" font-weight="bold">Neutral Pelvis Lift</text>
+        </svg>`
+      },
+      {
+        name: 'Craniocervical Chin Tucks',
+        region: 'Cervical & Head',
+        muscles: 'Longus Colli, Longus Capitis (Deep Neck Flexors)',
+        steps: [
+          'Sit or stand tall with shoulders relaxed and eyes looking straight ahead.',
+          'Gently draw your chin straight backward (making a "double chin") without tilting your head up or down.',
+          'Feel a gentle lengthening at the base of your skull.',
+          'Hold for 5 seconds, relax, and repeat 10 times.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=chin+tucks+deep+neck+flexor+physiotherapy',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <line x1="150" y1="20" x2="150" y2="115" stroke="#2a3444" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="125" cy="48" r="18" fill="#f4ebd9"/>
+          <path d="M125 66 L125 112" stroke="#90caf9" stroke-width="10" stroke-linecap="round"/>
+          <path d="M92 52 L114 52" stroke="#e63946" stroke-width="3"/>
+          <text x="42" y="38" fill="#ff8a93" font-size="11" font-weight="bold">Retract Chin Back</text>
+        </svg>`
+      },
+      {
+        name: 'Side-Lying Hip Abduction & Clamshells',
+        region: 'Hip & Upper Leg',
+        muscles: 'Gluteus Medius, Gluteus Minimus, Deep Hip External Rotators',
+        steps: [
+          'Lie on your unaffected side with hips stacked vertically and core braced.',
+          'Keep your top leg straight (or knees bent for clamshells) with toes pointing slightly downward.',
+          'Lift the top leg upward about 30° without rolling your pelvis backward.',
+          'Lower slowly over 3 seconds. Perform 3 sets of 12 reps.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=side+lying+hip+abduction+gluteus+medius+physiotherapy',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <line x1="20" y1="105" x2="240" y2="105" stroke="#2a3444" stroke-width="3"/>
+          <circle cx="55" cy="92" r="10" fill="#f4ebd9"/>
+          <path d="M68 95 L135 95 L215 95" fill="none" stroke="#5c6b7e" stroke-width="7" stroke-linecap="round"/>
+          <path d="M135 95 L210 55" fill="none" stroke="#90caf9" stroke-width="8" stroke-linecap="round"/>
+          <text x="150" y="42" fill="#80cbc4" font-size="11" font-weight="bold">30° Abduction</text>
+        </svg>`
+      },
+      {
+        name: 'Rathleff Heel Raise (Plantar Fascia & Soleus)',
+        region: 'Ankle & Foot',
+        muscles: 'Gastrocnemius, Soleus, Plantar Aponeurosis (Windlass Mechanism)',
+        steps: [
+          'Stand with the ball of your foot on the edge of a step and a rolled towel placed under your big toe.',
+          'Take 3 seconds to rise onto your tiptoes, hold at the top for 2 seconds.',
+          'Take 3 seconds to lower your heel gently below the step level.',
+          'Perform 3 sets of 10–12 repetitions.'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=rathleff+protocol+heel+raise+plantar+fasciitis',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <rect x="40" y="88" width="90" height="25" fill="#2a3444"/>
+          <line x1="115" y1="25" x2="115" y2="75" stroke="#90caf9" stroke-width="9" stroke-linecap="round"/>
+          <path d="M115 75 L145 88" stroke="#d6303c" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="132" cy="85" r="4" fill="#f4a261"/>
+          <text x="148" y="65" fill="#f4ebd9" font-size="11">3s Up / 2s Hold / 3s Down</text>
+        </svg>`
+      },
+      {
+        name: 'Bird-Dog Core & Lumbar Stabilization',
+        region: 'Thoracic & Lumbar Spine',
+        muscles: 'Multifidus, Erector Spinae, Gluteus Maximus, Posterior Deltoid',
+        steps: [
+          'Start on hands and knees (quadruped) with hands under shoulders and knees under hips.',
+          'Brace your abdominal muscles so your lower back stays completely flat.',
+          'Simultaneously extend your right arm forward and left leg straight back.',
+          'Hold 3 seconds without rotating your hips, return, and alternate sides (3 sets x 8 each side).'
+        ],
+        videoUrl: 'https://www.youtube.com/results?search_query=bird+dog+exercise+physiotherapy+lower+back',
+        svg: `<svg viewBox="0 0 260 130" width="240" height="120">
+          <line x1="20" y1="108" x2="240" y2="108" stroke="#2a3444" stroke-width="3"/>
+          <circle cx="172" cy="52" r="9" fill="#f4ebd9"/>
+          <path d="M105 62 L160 62" stroke="#90caf9" stroke-width="8" stroke-linecap="round"/>
+          <path d="M158 62 L158 104" stroke="#5c6b7e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M105 62 L105 104" stroke="#5c6b7e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M160 60 L215 56" stroke="#d6303c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M105 62 L45 58" stroke="#d6303c" stroke-width="6" stroke-linecap="round"/>
+          <text x="85" y="35" fill="#80cbc4" font-size="11" font-weight="bold">Flat Neutral Spine</text>
+        </svg>`
+      }
+    ];
+
+    const anatomyDB = [
+      { joint: 'Cervical Spine', movement: 'Flexion / Extension / Lateral Flexion / Rotation', plane: 'Sagittal, Frontal & Transverse', rom: 'Flex 45°, Ext 55°, Lat 40°, Rot 70°', muscles: 'Sternocleidomastoid, Longus Colli, Splenius Capitis, Upper Trapezius' },
+      { joint: 'Shoulder (Glenohumeral)', movement: 'Flexion / Extension / Abduction / Adduction / Int & Ext Rotation', plane: 'Sagittal, Frontal & Transverse', rom: 'Flex 180°, Abd 180°, Ext 60°, ER 90°, IR 70°', muscles: 'Deltoid, Supraspinatus, Infraspinatus, Teres Minor, Subscapularis, Pectoralis Major, Latissimus Dorsi' },
+      { joint: 'Elbow & Radioulnar', movement: 'Flexion / Extension / Pronation / Supination', plane: 'Sagittal & Transverse', rom: 'Flex 145°, Ext 0°, Pron 80°, Sup 85°', muscles: 'Biceps Brachii, Brachialis, Brachioradialis, Triceps Brachii, Supinator, Pronator Teres' },
+      { joint: 'Wrist (Radiocarpal)', movement: 'Flexion / Extension / Radial & Ulnar Deviation', plane: 'Sagittal & Frontal', rom: 'Flex 80°, Ext 70°, Radial 20°, Ulnar 30°', muscles: 'Flexor Carpi Radialis/Ulnaris, Extensor Carpi Radialis Longus/Brevis & Ulnaris' },
+      { joint: 'Thoracic & Lumbar Spine', movement: 'Flexion / Extension / Lateral Bending / Axial Rotation', plane: 'Sagittal, Frontal & Transverse', rom: 'Flex 60°, Ext 25°, Lat 25°, Rot 30°', muscles: 'Rectus Abdominis, External/Internal Obliques, Transversus Abdominis, Erector Spinae, Multifidus' },
+      { joint: 'Hip (Acetabulofemoral)', movement: 'Flexion / Extension / Abduction / Adduction / Int & Ext Rotation', plane: 'Sagittal, Frontal & Transverse', rom: 'Flex 120°, Ext 30°, Abd 45°, Add 30°, IR/ER 45°', muscles: 'Iliopsoas, Rectus Femoris, Gluteus Maximus, Gluteus Medius/Minimus, Adductor Longus/Magnus, Piriformis' },
+      { joint: 'Knee (Tibiofemoral)', movement: 'Flexion / Extension / Terminal Locking Rotation', plane: 'Sagittal & Transverse', rom: 'Flex 135°, Ext 0°', muscles: 'Quadriceps Femoris (Rectus Femoris, Vastus Lateralis/Medialis/Intermedius), Hamstrings (Biceps Femoris, Semitendinosus, Semimembranosus), Popliteus' },
+      { joint: 'Ankle & Subtalar Joint', movement: 'Dorsiflexion / Plantarflexion / Inversion / Eversion', plane: 'Sagittal & Frontal', rom: 'Dorsi 20°, Plantar 50°, Inv 35°, Ev 15°', muscles: 'Tibialis Anterior, Gastrocnemius, Soleus, Tibialis Posterior, Fibularis (Peroneus) Longus & Brevis' }
+    ];
+
+    let activeDisorder = null;
+    let activePhase = 'acute';
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function quickFilter(term) {
+      document.getElementById('disorderSearch').value = term;
+      renderDisorders();
+    }
+
+    function renderDisorders() {
+      const query = document.getElementById('disorderSearch').value.toLowerCase().trim();
+      const catFilter = document.getElementById('categoryFilter').value;
+      const regFilter = document.getElementById('regionFilter').value;
+      const grid = document.getElementById('disordersGrid');
+
+      const filtered = disordersDB.filter(d => {
+        const matchesCat = catFilter === 'ALL' || d.type === catFilter;
+        const matchesReg = regFilter === 'ALL' || d.region === regFilter;
+        const searchable = `${d.clinicalName} ${d.laymanTerms} ${d.region} ${d.anatomy}`.toLowerCase();
+        const matchesText = !query || searchable.includes(query);
+        return matchesCat && matchesReg && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card" style="grid-column: 1/-1; text-align:center;"><h3>No matching condition found</h3><p>Try searching a broader term like "pain", "knee", "sitting", "shoulder", or reset filters.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => `
+        <div class="card">
           <div>
-            <label class="text-xs font-medium text-slate-600">Pain before: <b id="pb-v">0</b>/10</label>
-            <input id="log-before" type="range" min="0" max="10" value="0" class="w-full accent-teal-700" 
-oninput="pbV.textContent=this.value">
+            <div class="badge-row">
+              <span class="badge ${d.type === 'Clinical' ? 'badge-clinical' : 'badge-postural'}">${d.type} Disorder</span>
+              <span class="badge badge-region">${d.region}</span>
+            </div>
+            <h3>${d.clinicalName}</h3>
+            <div class="layman-terms">Common Terms: ${d.laymanTerms}</div>
+            <p>${d.anatomy}</p>
           </div>
+          <button class="btn-primary" onclick="openProtocol('${d.id}')">View Acute / Sub-Acute / Chronic Weekly Plan</button>
+        </div>
+      `).join('');
+    }
+
+    function openProtocol(id) {
+      activeDisorder = disordersDB.find(d => d.id === id);
+      activePhase = 'acute';
+      document.getElementById('modalHeader').innerHTML = `
+        <div class="badge-row">
+          <span class="badge ${activeDisorder.type === 'Clinical' ? 'badge-clinical' : 'badge-postural'}">${activeDisorder.type} Disorder</span>
+          <span class="badge badge-region">${activeDisorder.region}</span>
+        </div>
+        <h2 style="color: var(--accent); margin-bottom: 4px;">${activeDisorder.clinicalName}</h2>
+        <div class="layman-terms">Patient Search Terms: ${activeDisorder.laymanTerms}</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;"><strong>Pathoanatomy:</strong> ${activeDisorder.anatomy}</p>
+      `;
+      updatePhaseButtons();
+      renderPhaseContent();
+      document.getElementById('protocolModal').classList.add('open');
+    }
+
+    function selectPhase(phase) {
+      activePhase = phase;
+      updatePhaseButtons();
+      renderPhaseContent();
+    }
+
+    function updatePhaseButtons() {
+      document.querySelectorAll('.phase-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.phase === activePhase);
+      });
+    }
+
+    function renderPhaseContent() {
+      const weeks = activeDisorder.plans[activePhase];
+      document.getElementById('phaseContent').innerHTML = weeks.map(w => `
+        <div class="week-block">
+          <h4>${w.week}</h4>
+          <ul>
+            ${w.details.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function closeModal() {
+      document.getElementById('protocolModal').classList.remove('open');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'protocolModal') closeModal();
+    }
+
+    function renderExercises() {
+      const query = document.getElementById('exerciseSearch').value.toLowerCase().trim();
+      const grid = document.getElementById('exercisesGrid');
+
+      const filtered = exercisesDB.filter(ex => {
+        const text = `${ex.name} ${ex.region} ${ex.muscles}`.toLowerCase();
+        return !query || text.includes(query);
+      });
+
+      grid.innerHTML = filtered.map(ex => `
+        <div class="card">
           <div>
-            <label class="text-xs font-medium text-slate-600">Pain after: <b id="pa-v">0</b>/10</label>
-            <input id="log-after" type="range" min="0" max="10" value="0" class="w-full accent-teal-700" 
-oninput="paV.textContent=this.value">
+            <div class="badge-row">
+              <span class="badge badge-region">${ex.region}</span>
+            </div>
+            <div class="svg-stage">${ex.svg}</div>
+            <h3>${ex.name}</h3>
+            <div class="layman-terms">Target Anatomy: ${ex.muscles}</div>
+            <ol style="padding-left: 18px; color: var(--text-muted); font-size: 0.86rem; margin-bottom: 12px;">
+              ${ex.steps.map(s => `<li style="margin-bottom:4px;">${s}</li>`).join('')}
+            </ol>
           </div>
+          <a href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer" class="video-link">
+            &#9654; Watch Video Demonstration
+          </a>
         </div>
-        <div class="flex justify-between text-[10px] text-slate-400 -mt-2 px-1"><span>0 none</span><span>3 mild</span><span>6 
-moderate</span><span>10 worst</span></div>
-        <div>
-          <label class="text-xs font-medium text-slate-600">Notes (stiffness, swelling, ROM, red flags…)</label>
-          <textarea id="log-notes" rows="2" class="w-full mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" 
-placeholder="Optional"></textarea>
-        </div>
-        <button class="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-xl py-3 font-semibold">Save Entry</button>
-      </form>
-    </div>
-    <div class="mt-4 flex items-center justify-between">
-      <h3 class="font-semibold text-slate-700">Recent history</h3>
-      <button onclick="clearLogs()" class="text-xs text-red-600">Clear all</button>
-    </div>
-    <div id="log-list" class="mt-2 space-y-2"></div>
-  </section>
-  <!-- ============ ANATOMY VIEW ============ -->
-<section id="view-anatomy" class="view hidden fade-in">
-<div id="anatomy-list" class="space-y-3"></div>
-</section>
-</main>
-<!-- Bottom nav -->
-<nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40" style="padding-bottom: env(safe-area-inset-bottom)">
-<div class="max-w-5xl mx-auto grid grid-cols-5 text-[11px] font-medium text-slate-500">
-<button onclick="showView('library')" data-nav="library" class="nav py-2 flex flex-col items-center gap-0.5"><span class="text-xl">
-📚
-</span>Library</button>
-<button onclick="showView('anatomy')" data-nav="anatomy" class="nav py-2 flex flex-col items-center gap-0.5"><span class="text
-xl">
-🦴
-</span>Anatomy</button>
-<button onclick="showView('routine')" data-nav="routine" class="nav py-2 flex flex-col items-center gap-0.5 relative"><span 
-class="text-xl">
-📋
-</span>Routine<span id="nav-badge" class="hidden absolute top-1 right-1/4 bg-teal-600 text-white text-[10px] w-5 
-h-5 rounded-full flex items-center justify-center">0</span></button>
-<button onclick="showView('timer')" data-nav="timer" class="nav py-2 flex flex-col items-center gap-0.5"><span class="text-xl">⏱
-</span>Timer</button>
-<button onclick="showView('log')" data-nav="log" class="nav py-2 flex flex-col items-center gap-0.5"><span class="text-xl">
-📈
-</span>Log</button>
-</div>
-</nav>
-<!-- Detail modal -->
-<div id="modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center" 
-onclick="if(event.target===this)closeModal()">
-<div class="bg-white w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 fade-in" id="modal-body">
-</div>
-</div>
-<!-- Disclaimer modal -->
-<div id="disclaimer" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4" 
-onclick="if(event.target===this)closeDisclaimer()">
-<div class="bg-white max-w-md w-full rounded-2xl p-5 fade-in max-h-[90vh] overflow-y-auto">
-<h2 class="font-bold text-lg text-amber-800 flex items-center gap-2">⚠ Clinical Safety Disclaimer</h2>
-<div class="text-sm text-slate-700 mt-3 space-y-2">
-<p><strong>RehabTrack Full Body provides general educational information only.</strong> It is not medical advice, diagnosis, or 
-treatment, and does not replace assessment by a physiotherapist, physician, or other qualified health professional.</p>
-<p>Before starting any exercise programme — especially after injury, surgery, or with a known medical condition — consult a 
-clinician. Exercises should be pain-guided and progressed gradually.</p>
-<p class="font-semibold text-red-700">Stop immediately and seek medical advice if you experience:</p>
-<ul class="list-disc pl-5 space-y-1">
-<li>Sharp, stabbing, or radiating pain</li>
-<li>Numbness, tingling, or pins-and-needles</li>
-<li>Dizziness, light-headedness, or visual disturbance</li>
-<li>Sudden weakness, loss of control, or giving way</li>
-<li>Chest pain, shortness of breath, or palpitations</li>
-<li>Increasing swelling, heat, or redness of a joint</li>
-</ul>
-<p>Mild discomfort (≤3/10) that settles within 24 hours is generally acceptable; pain that increases during or after a session, or 
-persists the next day, means the load should be reduced.</p>
-<p class="text-xs text-slate-500">Data you log is stored only in your browser (localStorage) and is never transmitted.</p>
-</div>
-<button onclick="closeDisclaimer()" class="mt-4 w-full bg-teal-700 text-white rounded-xl py-3 font-semibold">I understand</button>
-</div>
-</div>
-<div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-4 py-2 rounded-full shadow-lg 
-z-50"></div>
-<script>
-/* ================= DATA ================= */
-const REGIONS = [
-{ id:"head", name:"Head & Neck", icon:"
-🧠
-", bones:["Skull (occiput)","Atlas (C1)","Axis (C2)","Cervical vertebrae C3
-C7","Mandible","Hyoid"], joints:"Atlanto-occipital (nodding), atlanto-axial (rotation), cervical facet joints, temporomandibular joint 
-(TMJ)", muscles:["Sternocleidomastoid","Scalenes","Upper trapezius","Levator scapulae","Deep neck flexors (longus 
-colli/capitis)","Suboccipitals","Splenius capitis","Masseter"] },
-{ id:"spine", name:"Spine & Trunk", icon:"
-🦴
-", bones:["Thoracic vertebrae T1–T12","Lumbar vertebrae L1
-L5","Sacrum","Coccyx","Ribs","Sternum"], joints:"Intervertebral discs, facet (zygapophyseal) joints, costovertebral joints, sacroiliac 
-joints", muscles:["Erector spinae","Multifidus","Rectus abdominis","External & internal obliques","Transversus abdominis","Quadratus 
-lumborum","Latissimus dorsi","Diaphragm"] },
-{ id:"shoulder", name:"Shoulder & Upper Arm", icon:"
-💪
-", bones:["Clavicle","Scapula","Humerus"], joints:"Glenohumeral (ball & 
-socket), acromioclavicular, sternoclavicular, scapulothoracic", muscles:["Deltoid","Supraspinatus","Infraspinatus","Teres 
-minor","Subscapularis","Pectoralis major","Latissimus dorsi","Serratus anterior","Trapezius","Rhomboids","Biceps brachii","Triceps 
-brachii"] },
-{ id:"elbow", name:"Elbow & Forearm", icon:"
-🦾
-", bones:["Humerus (distal)","Radius","Ulna"], joints:"Humeroulnar (hinge), 
-humeroradial, proximal & distal radioulnar (pivot)", muscles:["Biceps brachii","Brachialis","Brachioradialis","Triceps 
-brachii","Anconeus","Pronator teres","Pronator quadratus","Supinator","Wrist extensors (common extensor origin)","Wrist flexors 
-(common flexor origin)"] },
-{ id:"wrist", name:"Wrist & Hand", icon:"
-✋
-", bones:["Radius (distal)","Ulna (distal)","Carpals (scaphoid, lunate, triquetrum, pisiform, 
-trapezium, trapezoid, capitate, hamate)","Metacarpals","Phalanges"], joints:"Radiocarpal (condyloid), midcarpal, carpometacarpal 
-(thumb saddle), MCP, PIP, DIP", muscles:["Flexor carpi radialis","Flexor carpi ulnaris","Extensor carpi radialis longus/brevis","Extensor 
-carpi ulnaris","Flexor digitorum superficialis/profundus","Extensor digitorum","Thenar group (abductor pollicis brevis, opponens 
-pollicis)","Hypothenar group","Lumbricals & interossei"] },
-{ id:"hip", name:"Pelvis & Hip", icon:"
-🦵
-", bones:["Ilium","Ischium","Pubis","Sacrum","Femur (head & neck)"], joints:"Hip 
-(acetabulofemoral, ball & socket), sacroiliac, pubic symphysis", muscles:["Gluteus maximus","Gluteus medius","Gluteus 
-minimus","Iliopsoas","Rectus femoris","Tensor fasciae latae","Adductor group (longus, brevis, magnus)","Piriformis & deep 
-rotators","Hamstrings","Pelvic floor"] },
-{ id:"knee", name:"Knee & Lower Leg", icon:"
-🦿
-", bones:["Femur (distal)","Tibia","Fibula","Patella"], joints:"Tibiofemoral (modified 
-hinge), patellofemoral, proximal tibiofibular", muscles:["Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)","Hamstrings 
-(biceps femoris, semitendinosus, semimembranosus)","Gastrocnemius","Popliteus","Sartorius","Gracilis","Tibialis anterior","Soleus"] },
-{ id:"ankle", name:"Ankle & Foot", icon:"
-🦶
-", bones:["Tibia (distal)","Fibula 
-(distal)","Talus","Calcaneus","Navicular","Cuboid","Cuneiforms","Metatarsals","Phalanges"], joints:"Talocrural (hinge: 
-dorsi/plantarflexion), subtalar (inversion/eversion), midtarsal, MTP, IP", muscles:["Tibialis anterior","Gastrocnemius","Soleus","Tibialis 
-posterior","Peroneus (fibularis) longus & brevis","Extensor digitorum longus","Flexor hallucis longus","Intrinsic foot muscles"] },
-];
-const MOVES = 
-["Flexion","Extension","Abduction","Adduction","Rotation","Pronation","Supination","Elevation","Depression","Inversion","Eversion","Dors
-Flexion","Protraction","Retraction","Circumduction","Opposition","Stabilisation"];
-const EX = [
-// HEAD & NECK
-{ id:1, region:"head", name:"Chin Tuck (Cervical Retraction)", moves:["Flexion","Retraction"], bones:["Cervical vertebrae C3
-C7","Atlas (C1)","Skull (occiput)"], muscles:["Deep neck flexors (longus colli/capitis)","Suboccipitals"], steps:["Sit or stand tall with 
-shoulders relaxed.","Keep eyes level and glide the chin straight backwards, as if making a double chin.","Feel a gentle stretch at the 
-base of the skull.","Hold, then release slowly."], cues:["Don't tilt the head down — glide back horizontally","Jaw relaxed, teeth slightly 
-apart","Think 'lengthen the back of the neck'"], sets:3, reps:10, hold:5, rest:20, level:"Beginner" },
-{ id:2, region:"head", name:"Cervical Rotation", moves:["Rotation"], bones:["Atlas (C1)","Axis (C2)","Cervical vertebrae C3–C7"], 
-muscles:["Sternocleidomastoid","Splenius capitis","Suboccipitals"], steps:["Sit tall with chin slightly tucked.","Turn the head slowly to 
-look over one shoulder.","Pause at a comfortable end range.","Return to centre and repeat to the other side."], cues:["Keep shoulders 
-still — don't let them follow","Move within pain-free range","Breathe out as you turn"], sets:2, reps:8, hold:3, rest:20, level:"Beginner" },
-{ id:3, region:"head", name:"Lateral Neck Flexion Stretch", moves:["Lateral Flexion"], bones:["Cervical vertebrae C3–C7"], muscles:
-["Upper trapezius","Scalenes","Levator scapulae"], steps:["Sit on one hand to anchor the shoulder.","Tilt the ear toward the opposite 
-shoulder.","Use the free hand to apply gentle overpressure if comfortable.","Hold, then return and switch sides."], cues:["Keep the nose 
-pointing forward","No shrugging of the anchored shoulder","Stretch should be mild, never pinching"], sets:2, reps:3, hold:20, rest:15, 
-level:"Beginner" },
-{ id:4, region:"head", name:"Cervical Extension (Look-Up)", moves:["Extension"], bones:["Cervical vertebrae C3–C7","Skull 
-(occiput)"], muscles:["Splenius capitis","Upper trapezius","Suboccipitals"], steps:["Start with a gentle chin tuck.","Slowly look up toward 
-the ceiling, keeping the neck long.","Pause briefly, then return to neutral."], cues:["Do not collapse the back of the neck","Stop if dizzy 
-or if tingling appears in the arms","Small range first, progress gradually"], sets:2, reps:8, hold:2, rest:20, level:"Beginner" },
-{ id:5, region:"head", name:"Shoulder Shrug & Release", moves:["Elevation","Depression"], bones:["Clavicle","Scapula","Cervical 
-vertebrae C3–C7"], muscles:["Upper trapezius","Levator scapulae"], steps:["Sit or stand with arms by your sides.","Lift both shoulders 
-up toward the ears (elevation).","Hold, then let them drop fully down (depression).","Repeat rhythmically."], cues:["Exhale on the 
-release","Keep the neck long and relaxed","Avoid rolling forward"], sets:2, reps:10, hold:3, rest:15, level:"Beginner" },
-{ id:6, region:"head", name:"TMJ Controlled Opening", moves:["Depression","Elevation"], bones:["Mandible","Skull (occiput)"], 
-muscles:["Masseter","Deep neck flexors (longus colli/capitis)"], steps:["Place tongue on the roof of the mouth behind the front 
-teeth.","Slowly open the mouth as far as the tongue stays in contact.","Close slowly with control.","Repeat, watching in a mirror for 
-straight tracking."], cues:["No clicking or deviation to one side","Keep movement slow","Relax the jaw between reps"], sets:2, reps:10, 
-hold:2, rest:15, level:"Beginner" },
-// SPINE & TRUNK
-{ id:7, region:"spine", name:"Cat–Cow", moves:["Flexion","Extension"], bones:["Thoracic vertebrae T1–T12","Lumbar vertebrae L1
-L5","Sacrum"], muscles:["Erector spinae","Multifidus","Rectus abdominis","Transversus abdominis"], steps:["Start on hands and knees, 
-wrists under shoulders, knees under hips.","Exhale and round the whole spine toward the ceiling, tucking the tailbone (cat).","Inhale 
-and let the belly drop, lifting the chest and tailbone (cow).","Flow slowly between the two."], cues:["Move segment by segment","Keep 
-elbows soft","Let the breath lead the movement"], sets:2, reps:10, hold:3, rest:20, level:"Beginner" },
-{ id:8, region:"spine", name:"Thoracic Rotation (Open Book)", moves:["Rotation"], bones:["Thoracic vertebrae T1–T12","Ribs"], 
-muscles:["External & internal obliques","Erector spinae","Multifidus"], steps:["Lie on one side with knees bent to 90° and arms stacked 
-in front.","Keep knees together and open the top arm across your body toward the floor behind you.","Follow the hand with your eyes 
-and let the chest rotate.","Return slowly and repeat."], cues:["Keep knees glued together to isolate the thoracic spine","Reach long 
-through the fingertips","Exhale as you open"], sets:2, reps:8, hold:3, rest:20, level:"Beginner" },
-{ id:9, region:"spine", name:"Bird Dog", moves:["Extension","Stabilisation"], bones:["Lumbar vertebrae L1–L5","Sacrum","Thoracic 
-vertebrae T1–T12"], muscles:["Multifidus","Erector spinae","Transversus abdominis","Gluteus maximus"], steps:["Start on hands and 
-knees with a neutral spine.","Brace the core gently.","Extend the opposite arm and leg to horizontal.","Hold, return with control and 
-alternate sides."], cues:["Imagine balancing a glass of water on your back","Don't arch the low back or rotate the pelvis","Reach, don't 
-lift high"], sets:3, reps:8, hold:5, rest:30, level:"Intermediate" },
-{ id:10, region:"spine", name:"Glute Bridge", moves:["Extension"], bones:["Lumbar vertebrae L1–L5","Sacrum","Ilium","Femur (head & 
-neck)"], muscles:["Gluteus maximus","Hamstrings","Erector spinae","Transversus abdominis"], steps:["Lie on your back, knees bent, 
-feet hip-width apart.","Squeeze the glutes and lift the hips until the body forms a straight line from shoulders to knees.","Hold at the 
-top.","Lower slowly, one vertebra at a time."], cues:["Drive through the heels","Don't over-arch the lumbar spine","Ribs stay down"], 
-sets:3, reps:10, hold:3, rest:30, level:"Beginner" },
-{ id:11, region:"spine", name:"Side Plank (Modified)", moves:["Lateral Flexion","Stabilisation"], bones:["Lumbar vertebrae L1
-L5","Ribs","Ilium"], muscles:["Quadratus lumborum","External & internal obliques","Gluteus medius","Transversus abdominis"], steps:
-["Lie on your side, elbow under the shoulder, knees bent.","Lift the hips so the trunk forms a straight line from head to knees.","Hold, 
-breathing steadily.","Lower and switch sides."], cues:["Stack the shoulders and hips","Don't let the top hip roll forward","Push the floor 
-away with the forearm"], sets:3, reps:1, hold:20, rest:30, level:"Intermediate" },
-{ id:12, region:"spine", name:"Prone Press-Up (McKenzie Extension)", moves:["Extension"], bones:["Lumbar vertebrae L1
-L5","Sacrum"], muscles:["Erector spinae","Multifidus"], steps:["Lie face down with hands under the shoulders.","Keeping hips on the 
-floor, press the upper body up.","Let the low back sag; relax the glutes.","Lower slowly and repeat."], cues:["Exhale at the top","Hips 
-stay down","Stop if pain spreads down the leg"], sets:2, reps:10, hold:2, rest:20, level:"Beginner" },
-{ id:13, region:"spine", name:"Dead Bug", moves:["Flexion","Stabilisation"], bones:["Lumbar vertebrae L1–L5","Ribs"], muscles:
-["Transversus abdominis","Rectus abdominis","External & internal obliques","Iliopsoas"], steps:["Lie on your back with arms toward the 
-ceiling and knees over hips at 90°.","Press the low back gently into the floor.","Slowly lower the opposite arm and leg toward the 
-floor.","Return and alternate."], cues:["Ribs down, back flat","Move only as far as the back stays still","Slow and controlled"], sets:3, 
-reps:8, hold:2, rest:30, level:"Intermediate" },
-// SHOULDER
-{ id:14, region:"shoulder", name:"Pendulum Swings", moves:["Circumduction","Flexion","Extension"], bones:["Humerus","Scapula"], 
-muscles:["Deltoid","Supraspinatus"], steps:["Lean forward supporting yourself on a table with the good arm.","Let the affected arm 
-hang loosely.","Gently swing the arm forward/back, side to side, then in small circles.","Keep the movement passive — use body 
-sway."], cues:["Relax the shoulder completely","Small circles, gradually increase","No muscle effort in the arm"], sets:2, reps:10, 
-hold:1, rest:20, level:"Beginner" },
-{ id:15, region:"shoulder", name:"Shoulder Flexion (Wall Walk)", moves:["Flexion","Elevation"], bones:
-["Humerus","Scapula","Clavicle"], muscles:["Deltoid","Supraspinatus","Serratus anterior","Trapezius"], steps:["Face a wall with 
-fingertips touching at waist height.","Walk the fingers up the wall as far as comfortable.","Hold at the top, then walk back down with 
-control."], cues:["Avoid shrugging the shoulder","Keep the trunk upright","Breathe steadily"], sets:3, reps:8, hold:5, rest:20, 
-level:"Beginner" },
-{ id:16, region:"shoulder", name:"External Rotation with Band", moves:["Rotation"], bones:["Humerus","Scapula"], muscles:
-["Infraspinatus","Teres minor","Deltoid"], steps:["Hold a band with elbow bent to 90° and tucked at your side.","Keep a small towel 
-between elbow and ribs.","Rotate the forearm outward, keeping the elbow still.","Return slowly to start."], cues:["Elbow stays pinned to 
-the side","Wrist straight","Control the return phase (3 seconds)"], sets:3, reps:12, hold:2, rest:30, level:"Intermediate" },
-{ id:17, region:"shoulder", name:"Internal Rotation with Band", moves:["Rotation"], bones:["Humerus","Scapula"], muscles:
-["Subscapularis","Pectoralis major","Latissimus dorsi"], steps:["Anchor a band at elbow height to your side.","Elbow bent at 90° and 
-tucked in; hold the band with the outside hand.","Rotate the forearm inward toward the belly.","Return slowly."], cues:["Don't lean away 
-from the anchor","Shoulder blade stays set","Small controlled range"], sets:3, reps:12, hold:2, rest:30, level:"Intermediate" },
-{ id:18, region:"shoulder", name:"Side-Lying Abduction", moves:["Abduction"], bones:["Humerus","Scapula","Clavicle"], muscles:
-["Supraspinatus","Deltoid"], steps:["Lie on your side with the top arm along the body, thumb up.","Lift the arm to about 45° away from 
-the body.","Hold briefly and lower with control."], cues:["Lead with the thumb, not the elbow","No trunk rolling","Stop below shoulder 
-height"], sets:3, reps:10, hold:2, rest:30, level:"Beginner" },
-{ id:19, region:"shoulder", name:"Scapular Retraction Squeeze", moves:["Retraction","Depression"], bones:
-["Scapula","Clavicle","Thoracic vertebrae T1–T12"], muscles:["Rhomboids","Trapezius"], steps:["Sit or stand tall with arms at the 
-sides.","Draw the shoulder blades back and down toward the opposite back pocket.","Hold the squeeze, then relax."], cues:["Avoid 
-shrugging","Chest open but ribs not flared","Think 'wide collarbones'"], sets:3, reps:10, hold:5, rest:20, level:"Beginner" },
-{ id:20, region:"shoulder", name:"Scapular Protraction (Wall Push-Up Plus)", moves:["Protraction"], bones:
-["Scapula","Humerus","Ribs"], muscles:["Serratus anterior","Pectoralis major"], steps:["Stand facing a wall with hands at shoulder 
-height, elbows straight.","Keeping elbows straight, push the upper back away from the wall so the shoulder blades spread 
-apart.","Hold, then let the blades come together.","Repeat."], cues:["Elbows stay locked — movement is only at the shoulder 
-blades","No shrugging","Keep the neck relaxed"], sets:3, reps:10, hold:3, rest:20, level:"Beginner" },
-{ id:21, region:"shoulder", name:"Horizontal Adduction (Cross-Body Stretch)", moves:["Adduction"], bones:["Humerus","Scapula"], 
-muscles:["Infraspinatus","Teres minor","Deltoid"], steps:["Bring one arm across the chest at shoulder height.","Use the other hand 
-above the elbow to draw it gently closer.","Hold, feeling a stretch in the back of the shoulder."], cues:["Keep the shoulder down, not 
-shrugged","Don't rotate the trunk","Mild stretch only"], sets:2, reps:3, hold:20, rest:15, level:"Beginner" },
-{ id:22, region:"shoulder", name:"Shoulder Extension with Band", moves:["Extension"], bones:["Humerus","Scapula"], muscles:
-["Latissimus dorsi","Triceps brachii","Deltoid"], steps:["Anchor a band in front at chest height.","Hold the band with arms straight in 
-front.","Pull the arms straight down and back past the hips.","Return slowly."], cues:["Keep the elbows straight","Shoulder blades set 
-down","No leaning back"], sets:3, reps:12, hold:2, rest:30, level:"Intermediate" },
-// ELBOW & FOREARM
-{ id:23, region:"elbow", name:"Elbow Flexion–Extension (Active)", moves:["Flexion","Extension"], bones:["Humerus 
-(distal)","Radius","Ulna"], muscles:["Biceps brachii","Brachialis","Triceps brachii"], steps:["Sit with the upper arm supported on a table, 
-palm up.","Bend the elbow fully, bringing the hand toward the shoulder.","Straighten the elbow fully.","Repeat slowly through full 
-available range."], cues:["Keep the upper arm still","Move to end range in both directions","Add a light weight when pain-free"], sets:3, 
-reps:10, hold:3, rest:20, level:"Beginner" },
-{ id:24, region:"elbow", name:"Forearm Pronation–Supination", moves:["Pronation","Supination"], bones:["Radius","Ulna","Humerus 
-(distal)"], muscles:["Pronator teres","Pronator quadratus","Supinator","Biceps brachii"], steps:["Sit with elbow bent 90° and tucked at 
-the side, forearm on a table.","Turn the palm to face down (pronation).","Turn the palm to face up (supination).","Progress by holding a 
-hammer or light stick."], cues:["Elbow stays at the side to isolate the forearm","Slow, even tempo","Full range without forcing"], sets:3, 
-reps:10, hold:3, rest:20, level:"Beginner" },
-{ id:25, region:"elbow", name:"Eccentric Wrist Extension (Tennis Elbow)", moves:["Extension","Flexion"], bones:["Humerus 
-(distal)","Radius","Carpals (scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate)"], muscles:["Wrist extensors 
-(common extensor origin)","Extensor carpi radialis longus/brevis"], steps:["Rest the forearm on a table, palm down, wrist off the edge, 
-holding a light weight.","Use the other hand to lift the wrist up into extension.","Slowly lower the weight over 3–5 seconds using only 
-the affected arm.","Repeat."], cues:["The lowering phase is the exercise","Mild discomfort acceptable, sharp pain is not","Keep the 
-forearm flat"], sets:3, reps:12, hold:1, rest:45, level:"Intermediate" },
-{ id:26, region:"elbow", name:"Eccentric Wrist Flexion (Golfer's Elbow)", moves:["Flexion","Extension"], bones:["Humerus 
-(distal)","Ulna","Radius"], muscles:["Wrist flexors (common flexor origin)","Flexor carpi radialis","Flexor carpi ulnaris"], steps:["Rest the 
-forearm on a table, palm up, wrist off the edge, holding a light weight.","Assist the wrist into flexion with the other hand.","Slowly lower 
-the weight into extension over 3–5 seconds.","Repeat."], cues:["Control the lowering","Elbow stays slightly bent","Progress weight 
-gradually"], sets:3, reps:12, hold:1, rest:45, level:"Intermediate" },
-{ id:27, region:"elbow", name:"Triceps Overhead Extension", moves:["Extension"], bones:["Humerus (distal)","Ulna"], muscles:
-["Triceps brachii","Anconeus"], steps:["Hold a light weight overhead with both hands.","Bend the elbows to lower the weight behind the 
-head.","Straighten the elbows to lift it back up."], cues:["Keep upper arms close to the ears","Don't flare the ribs","Control both 
-directions"], sets:3, reps:10, hold:2, rest:30, level:"Intermediate" },
-// WRIST & HAND
-{ id:28, region:"wrist", name:"Wrist Flexion–Extension", moves:["Flexion","Extension"], bones:["Radius (distal)","Carpals (scaphoid, 
-lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate)","Metacarpals"], muscles:["Flexor carpi radialis","Flexor carpi 
-ulnaris","Extensor carpi radialis longus/brevis","Extensor carpi ulnaris"], steps:["Rest the forearm on a table with the hand over the 
-edge.","Bend the wrist down (flexion) as far as comfortable.","Bend the wrist up (extension) as far as comfortable.","Repeat slowly."], 
-cues:["Fingers relaxed","Forearm stays flat","Stop at the first sign of sharp pain"], sets:3, reps:10, hold:3, rest:15, level:"Beginner" },
-{ id:29, region:"wrist", name:"Radial & Ulnar Deviation", moves:["Abduction","Adduction"], bones:["Radius (distal)","Ulna 
-(distal)","Carpals (scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate)"], muscles:["Flexor carpi 
-radialis","Extensor carpi radialis longus/brevis","Flexor carpi ulnaris","Extensor carpi ulnaris"], steps:["Rest the forearm on a table, 
-thumb up.","Tilt the hand toward the thumb side (radial deviation / abduction).","Tilt toward the little finger side (ulnar deviation / 
-adduction).","Repeat."], cues:["Keep the wrist in neutral flexion/extension","Small range is normal","Move slowly"], sets:3, reps:10, 
-hold:2, rest:15, level:"Beginner" },
-{ id:30, region:"wrist", name:"Tendon Glides", moves:["Flexion","Extension"], bones:["Metacarpals","Phalanges"], muscles:["Flexor 
-digitorum superficialis/profundus","Extensor digitorum","Lumbricals & interossei"], steps:["Start with fingers straight.","Make a hook fist 
-(bend only the top two joints).","Make a full fist.","Make a straight fist (bend knuckles, fingers straight).","Return to straight and repeat 
-the cycle."], cues:["Move through each position deliberately","Hold each 2–3 seconds","No forcing swollen joints"], sets:2, reps:5, 
-hold:3, rest:15, level:"Beginner" },
-{ id:31, region:"wrist", name:"Thumb Opposition", moves:["Opposition","Abduction"], bones:["Metacarpals","Phalanges","Carpals 
-(scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate)"], muscles:["Thenar group (abductor pollicis brevis, 
-opponens pollicis)"], steps:["Hold the hand open, palm facing you.","Touch the thumb tip to each fingertip in turn, making an 
-'O'.","Open fully between each touch.","Repeat the sequence."], cues:["Make a round 'O', not a flat pinch","Keep the wrist 
-neutral","Slow and precise"], sets:2, reps:5, hold:2, rest:15, level:"Beginner" },
-{ id:32, region:"wrist", name:"Finger Abduction with Band", moves:["Abduction","Adduction"], bones:["Metacarpals","Phalanges"], 
-muscles:["Lumbricals & interossei","Hypothenar group"], steps:["Place a light rubber band around all fingers and thumb.","Spread the 
-fingers apart against the band.","Hold, then slowly close."], cues:["Keep fingers straight","Even pressure across all fingers","Don't let 
-the band snap closed"], sets:3, reps:10, hold:3, rest:15, level:"Beginner" },
-{ id:33, region:"wrist", name:"Grip Strengthening (Ball Squeeze)", moves:["Flexion"], bones:["Metacarpals","Phalanges"], muscles:
-["Flexor digitorum superficialis/profundus","Thenar group (abductor pollicis brevis, opponens pollicis)","Hypothenar group"], steps:
-["Hold a soft ball or rolled towel in the palm.","Squeeze firmly, then relax.","Keep the wrist in a neutral position."], cues:["Squeeze for 
-the full count","Don't hold your breath","Rest between sets"], sets:3, reps:10, hold:5, rest:20, level:"Beginner" },
-// PELVIS & HIP
-{ id:34, region:"hip", name:"Hip Flexion (Standing March)", moves:["Flexion"], bones:["Femur (head & neck)","Ilium","Lumbar 
-vertebrae L1–L5"], muscles:["Iliopsoas","Rectus femoris","Tensor fasciae latae"], steps:["Stand tall, holding a support if needed.","Lift 
-one knee toward the chest to hip height.","Hold briefly and lower with control.","Alternate legs."], cues:["Stay upright, don't lean 
-back","Pelvis level","Progress by removing support"], sets:3, reps:10, hold:2, rest:20, level:"Beginner" },
-{ id:35, region:"hip", name:"Hip Extension (Prone Leg Lift)", moves:["Extension"], bones:["Femur (head & neck)","Ischium","Sacrum"], 
-muscles:["Gluteus maximus","Hamstrings"], steps:["Lie face down with a pillow under the hips.","Squeeze the glute and lift one straight 
-leg a few centimetres off the floor.","Hold, then lower."], cues:["Lift from the glute, not the low back","Small range — 10–15 cm is 
-enough","Keep the pelvis flat"], sets:3, reps:10, hold:3, rest:20, level:"Beginner" },
-{ id:36, region:"hip", name:"Side-Lying Hip Abduction", moves:["Abduction"], bones:["Femur (head & neck)","Ilium"], muscles:
-["Gluteus medius","Gluteus minimus","Tensor fasciae latae"], steps:["Lie on your side with the bottom knee bent and top leg 
-straight.","Keep hips stacked and slightly forward.","Lift the top leg about 30–40 cm, heel leading.","Lower slowly."], cues:["Toes point 
-forward or slightly down — not up","Don't let the pelvis roll back","Feel the side of the hip working"], sets:3, reps:12, hold:2, rest:30, 
-level:"Beginner" },
-{ id:37, region:"hip", name:"Clamshell", moves:["Rotation","Abduction"], bones:["Femur (head & neck)","Ilium","Ischium"], muscles:
-["Gluteus medius","Piriformis & deep rotators","Gluteus maximus"], steps:["Lie on your side with knees bent to 45° and feet 
-together.","Keeping the feet touching, lift the top knee like a clam opening.","Hold and lower with control."], cues:["Don't roll the pelvis 
-back","Movement is hip external rotation","Add a band above the knees to progress"], sets:3, reps:12, hold:2, rest:30, level:"Beginner" 
-},
-{ id:38, region:"hip", name:"Hip Adduction (Ball Squeeze)", moves:["Adduction"], bones:["Femur (head & neck)","Pubis"], muscles:
-["Adductor group (longus, brevis, magnus)","Pelvic floor"], steps:["Lie on your back with knees bent and a ball or pillow between the 
-knees.","Squeeze the knees together.","Hold, then relax slowly."], cues:["Keep the low back relaxed","Breathe throughout","Gentle, 
-building squeeze"], sets:3, reps:10, hold:5, rest:20, level:"Beginner" },
-{ id:39, region:"hip", name:"Hip Internal & External Rotation (Seated)", moves:["Rotation"], bones:["Femur (head & neck)","Ilium"], 
-muscles:["Piriformis & deep rotators","Gluteus medius","Adductor group (longus, brevis, magnus)"], steps:["Sit on a chair with knees 
-bent to 90°.","Keeping the knee still, swing the foot outward (internal rotation).","Swing the foot inward across the midline (external 
-rotation).","Repeat slowly."], cues:["Thigh stays still — only the hip rotates","Sit tall","Equal range both sides is the goal"], sets:2, 
-reps:10, hold:3, rest:20, level:"Beginner" },
-{ id:40, region:"hip", name:"Hip Flexor Stretch (Half-Kneeling)", moves:["Extension"], bones:["Femur (head & neck)","Ilium","Pubis"], 
-muscles:["Iliopsoas","Rectus femoris"], steps:["Kneel on one knee with the other foot in front (use a cushion).","Tuck the tailbone under 
-and squeeze the back glute.","Shift the weight gently forward until a stretch is felt at the front of the back hip.","Hold and switch 
-sides."], cues:["Posterior pelvic tilt is key — don't arch the back","Keep the trunk upright","Stretch should be felt in the hip, not the 
-knee"], sets:2, reps:3, hold:30, rest:15, level:"Beginner" },
-{ id:41, region:"hip", name:"Sit-to-Stand", moves:["Extension","Flexion"], bones:["Femur (head & neck)","Tibia","Ilium"], muscles:
-["Gluteus maximus","Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)","Hamstrings"], steps:["Sit toward the front of a 
-chair, feet hip-width apart.","Lean forward slightly and stand up without using hands.","Sit back down slowly with control."], cues:
-["Knees track over the toes","Push through the whole foot","Slow 3-second descent"], sets:3, reps:10, hold:1, rest:30, level:"Beginner" 
-},
-// KNEE & LOWER LEG
-{ id:42, region:"knee", name:"Quad Set (Static Quadriceps)", moves:["Extension","Stabilisation"], bones:["Femur 
-(distal)","Patella","Tibia"], muscles:["Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)"], steps:["Sit or lie with the leg 
-straight, towel roll under the knee.","Tighten the thigh muscle and press the back of the knee down.","Watch the kneecap glide 
-upward.","Hold, then relax."], cues:["Pull the toes up to help activate","Don't hold your breath","Feel the inner quad (VMO) working"], 
-sets:3, reps:10, hold:5, rest:15, level:"Beginner" },
-{ id:43, region:"knee", name:"Heel Slide (Knee Flexion)", moves:["Flexion","Extension"], bones:["Femur (distal)","Tibia","Patella"], 
-muscles:["Hamstrings (biceps femoris, semitendinosus, semimembranosus)","Quadriceps (vastus medialis/lateralis/intermedius, 
-rectus femoris)"], steps:["Lie on your back with legs straight.","Slide the heel toward the buttock, bending the knee as far as 
-comfortable.","Hold, then slide back to straight."], cues:["Use a towel under the heel to reduce friction","Gentle stretch, not pain","Keep 
-the hip aligned"], sets:3, reps:10, hold:5, rest:15, level:"Beginner" },
-{ id:44, region:"knee", name:"Straight Leg Raise", moves:["Flexion","Extension"], bones:["Femur (distal)","Patella","Tibia","Femur 
-(head & neck)"], muscles:["Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)","Iliopsoas"], steps:["Lie on your back 
-with one knee bent, the other straight.","Tighten the thigh of the straight leg and lift it to the height of the bent knee.","Hold, then lower 
-slowly."], cues:["Knee fully locked straight throughout","Don't let the back arch","Slow descent"], sets:3, reps:10, hold:3, rest:30, 
-level:"Beginner" },
-{ id:45, region:"knee", name:"Seated Knee Extension", moves:["Extension"], bones:["Femur (distal)","Tibia","Patella"], muscles:
-["Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)"], steps:["Sit on a chair with knees bent.","Straighten one knee 
-fully, pulling the toes up.","Hold at the top, then lower slowly."], cues:["Thigh stays on the chair","Full lock-out at the top","Add ankle 
-weight to progress"], sets:3, reps:12, hold:3, rest:30, level:"Beginner" },
-{ id:46, region:"knee", name:"Hamstring Curl (Standing)", moves:["Flexion"], bones:["Femur (distal)","Tibia","Fibula"], muscles:
-["Hamstrings (biceps femoris, semitendinosus, semimembranosus)","Gastrocnemius"], steps:["Stand holding a support.","Bend one 
-knee, bringing the heel toward the buttock.","Hold, then lower slowly."], cues:["Keep knees level and hips still","Don't arch the 
-back","Controlled lowering"], sets:3, reps:12, hold:2, rest:30, level:"Beginner" },
-{ id:47, region:"knee", name:"Mini Squat (0–45°)", moves:["Flexion","Extension"], bones:["Femur (distal)","Tibia","Patella","Fibula"], 
-muscles:["Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)","Gluteus maximus","Hamstrings (biceps femoris, 
-semitendinosus, semimembranosus)"], steps:["Stand with feet shoulder-width apart, holding a support if needed.","Bend knees and 
-hips to a shallow squat (no more than 45°).","Hold, then push back up to standing."], cues:["Knees over the second toe, not collapsing 
-inward","Weight through the mid-foot","Chest up"], sets:3, reps:10, hold:2, rest:30, level:"Intermediate" },
-{ id:48, region:"knee", name:"Step-Up", moves:["Extension","Flexion"], bones:["Femur (distal)","Tibia","Patella"], muscles:
-["Quadriceps (vastus medialis/lateralis/intermedius, rectus femoris)","Gluteus maximus","Gluteus medius"], steps:["Place one foot fully 
-on a low step.","Push through that heel to step up, bringing the other foot alongside.","Step down slowly with control, leading with the 
-same leg."], cues:["Knee tracks over toes","Don't push off the bottom foot","Slow eccentric step-down"], sets:3, reps:10, hold:1, 
-rest:30, level:"Intermediate" },
-{ id:49, region:"knee", name:"Tibial Rotation (Seated)", moves:["Rotation"], bones:["Tibia","Femur (distal)","Fibula"], muscles:
-["Popliteus","Hamstrings (biceps femoris, semitendinosus, semimembranosus)","Sartorius","Gracilis"], steps:["Sit with knee bent to 
-90°, foot flat.","Keeping the heel still, turn the toes inward (internal rotation).","Turn the toes outward (external rotation).","Repeat 
-slowly."], cues:["Thigh stays still","Small range is normal (10–30°)","Pain-free only"], sets:2, reps:10, hold:3, rest:15, level:"Beginner" },
-// ANKLE & FOOT
-{ id:50, region:"ankle", name:"Ankle Pumps (Dorsiflexion–Plantarflexion)", moves:["Dorsiflexion","Plantarflexion"], bones:["Tibia 
-(distal)","Fibula (distal)","Talus"], muscles:["Tibialis anterior","Gastrocnemius","Soleus"], steps:["Sit or lie with the leg supported.","Pull 
-the toes and foot up toward the shin (dorsiflexion).","Point the foot down away from you (plantarflexion).","Repeat rhythmically."], cues:
-["Move through full range","Keep the knee straight to involve the calf","Useful for swelling and circulation"], sets:3, reps:15, hold:2, 
-rest:15, level:"Beginner" },
-{ id:51, region:"ankle", name:"Ankle Inversion–Eversion", moves:["Inversion","Eversion"], bones:
-["Talus","Calcaneus","Navicular","Cuboid"], muscles:["Tibialis posterior","Tibialis anterior","Peroneus (fibularis) longus & brevis"], steps:
-["Sit with the foot off the floor.","Turn the sole of the foot inward (inversion).","Turn the sole outward (eversion).","Keep the movement 
-at the ankle, not the knee."], cues:["Knee stays still","Slow and controlled","Add a band for strengthening"], sets:3, reps:10, hold:3, 
-rest:15, level:"Beginner" },
-{ id:52, region:"ankle", name:"Ankle Alphabet", moves:["Circumduction","Dorsiflexion","Plantarflexion","Inversion","Eversion"], bones:
-["Talus","Calcaneus","Tibia (distal)","Fibula (distal)"], muscles:["Tibialis anterior","Peroneus (fibularis) longus & brevis","Tibialis 
-posterior","Gastrocnemius"], steps:["Sit with the foot hanging free.","Using the big toe as a pen, trace the letters A–Z in the air.","Move 
-only the ankle."], cues:["Make large letters","Keep the knee still","Complete the alphabet once per set"], sets:1, reps:1, hold:60, 
-rest:30, level:"Beginner" },
-{ id:53, region:"ankle", name:"Calf Raise (Double → Single Leg)", moves:["Plantarflexion"], bones:
-["Calcaneus","Talus","Metatarsals","Tibia (distal)"], muscles:["Gastrocnemius","Soleus","Flexor hallucis longus"], steps:["Stand holding 
-a support, feet hip-width apart.","Rise up onto the balls of the feet as high as possible.","Hold, then lower slowly over 3 
-seconds.","Progress to single leg when 25 double-leg reps are easy."], cues:["Weight evenly across the big and little toe","Don't roll 
-outward","Full height every rep"], sets:3, reps:12, hold:2, rest:30, level:"Intermediate" },
-{ id:54, region:"ankle", name:"Resisted Dorsiflexion with Band", moves:["Dorsiflexion"], bones:["Tibia (distal)","Talus","Metatarsals"], 
-muscles:["Tibialis anterior","Extensor digitorum longus"], steps:["Sit with legs straight, band around the forefoot anchored in front.","Pull 
-the foot up toward the shin against the band.","Return slowly."], cues:["Keep the knee straight","Pull straight back, not inward","Slow 
-return phase"], sets:3, reps:12, hold:2, rest:30, level:"Beginner" },
-{ id:55, region:"ankle", name:"Knee-to-Wall Dorsiflexion Stretch", moves:["Dorsiflexion"], bones:["Tibia (distal)","Talus","Calcaneus"], 
-muscles:["Soleus","Gastrocnemius"], steps:["Face a wall with one foot a hand-width away.","Keeping the heel down, push the knee 
-forward to touch the wall.","Hold, then move the foot back and repeat to find your maximum distance."], cues:["Heel must stay on the 
-floor","Knee travels over the second toe","Record the distance to track progress"], sets:2, reps:5, hold:10, rest:15, level:"Beginner" },
-{ id:56, region:"ankle", name:"Towel Scrunch (Intrinsic Foot)", moves:["Flexion"], bones:["Metatarsals","Phalanges","Cuneiforms"], 
-muscles:["Intrinsic foot muscles","Flexor hallucis longus"], steps:["Sit with a towel flat on the floor under the foot.","Scrunch the toes to 
-drag the towel toward you.","Spread the towel and repeat."], cues:["Keep the heel down","Use the toes, not the ankle","Progress with a 
-small weight on the towel"], sets:2, reps:10, hold:2, rest:20, level:"Beginner" },
-{ id:57, region:"ankle", name:"Single-Leg Balance", moves:["Stabilisation","Inversion","Eversion"], bones:["Talus","Calcaneus","Tibia 
-(distal)","Fibula (distal)"], muscles:["Peroneus (fibularis) longus & brevis","Tibialis posterior","Intrinsic foot muscles","Gluteus medius"], 
-steps:["Stand on one leg near a support.","Keep the knee slightly soft and the pelvis level.","Hold balance. Progress: eyes closed, soft 
-surface, head turns."], cues:["Spread the toes, 'tripod' foot","Don't grip the floor with the toes","Hips level"], sets:3, reps:1, hold:30, 
-rest:20, level:"Intermediate" },
-];
-/* ================= STATE ================= */
-const LS = { routine:"rt_routine", mode:"rt_mode", logs:"rt_logs", ack:"rt_ack" };
-let routine = JSON.parse(localStorage.getItem(LS.routine) || "[]");
-let logs = JSON.parse(localStorage.getItem(LS.logs) || "[]");
-let activeRegion = "";
-let currentView = "library";
-const $ = id => document.getElementById(id);
-const regionOf = id => REGIONS.find(r => r.id === id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._t); 
-t._t=setTimeout(()=>t.classList.add("hidden"),1800); }
-/* ================= FILTERS & LIBRARY ================= */
-function buildFilters(){
-const chips = $("region-chips");
-chips.innerHTML = `<button onclick="setRegion('')" class="tab-btn ${activeRegion===''?'active':''} shrink-0 px-3 py-1.5 rounded-full 
-text-xs font-medium bg-white border border-slate-300">All regions</button>` +
-REGIONS.map(r => `<button onclick="setRegion('${r.id}')" class="tab-btn ${activeRegion===r.id?'active':''} shrink-0 px-3 py-1.5 
-rounded-full text-xs font-medium bg-white border border-slate-300">${r.icon} ${r.name}</button>`).join("");
-const fill = (sel, arr) => { const cur = sel.value; sel.innerHTML = sel.options[0].outerHTML + arr.map(v=>`<option 
-value="${esc(v)}">${esc(v)}</option>`).join(""); sel.value = arr.includes(cur)?cur:""; };
-const pool = activeRegion ? EX.filter(e=>e.region===activeRegion) : EX;
-fill($("f-move"), [...new Set(pool.flatMap(e=>e.moves))].sort());
-fill($("f-bone"), [...new Set(pool.flatMap(e=>e.bones))].sort());
-fill($("f-muscle"), [...new Set(pool.flatMap(e=>e.muscles))].sort());
-}
-function setRegion(id){ activeRegion = id; buildFilters(); render(); }
-function clearFilters(){ activeRegion=""; $("search").value=""; buildFilters(); ["f-move","f-bone","f-muscle"].forEach(i=>$(i).value=""); 
-render(); }
-function filtered(){
-const q = $("search").value.trim().toLowerCase();
-const fm = $("f-move").value, fb = $("f-bone").value, fmu = $("f-muscle").value;
-return EX.filter(e => {
-if (activeRegion && e.region !== activeRegion) return false;
-if (fm && !e.moves.includes(fm)) return false;
-if (fb && !e.bones.includes(fb)) return false;
-if (fmu && !e.muscles.includes(fmu)) return false;
-if (q) {
-const hay = [e.name, regionOf(e.region).name, ...e.moves, ...e.bones, ...e.muscles, e.level].join(" ").toLowerCase();
-return q.split(/\s+/).every(w => hay.includes(w));
-}
-return true;
-});
-}
-function render(){
-const list = filtered();
-$("count").textContent = `${list.length} of ${EX.length} exercises`;
-$("cards").innerHTML = list.length ? list.map(card).join("") : `<div class="col-span-full text-center text-slate-500 py-10">No exercises 
-match. Try clearing filters.</div>`;
-}
-function card(e){
-const r = regionOf(e.region);
-const inR = routine.some(x=>x.id===e.id);
-return `<article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col fade-in">
-<div class="flex items-start justify-between gap-2">
-<div>
-<div class="text-[11px] text-slate-500 font-medium">${r.icon} ${r.name} · <span class="text-slate-400">${e.level}</span></div>
-<h3 class="font-semibold text-slate-800 leading-snug mt-0.5">${e.name}</h3>
-</div>
-<button onclick="addToRoutine(${e.id})" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg ${inR?'bg-teal-100 text-teal
-800 border border-teal-200':'bg-teal-700 text-white hover:bg-teal-800'}">${inR?'✓ Added':'+ Add'}</button>
-</div>
-<div class="flex flex-wrap gap-1 mt-2">${e.moves.map(m=>`<span class="chip bg-teal-50 text-teal-800 border border-teal
-100">${m}</span>`).join("")}</div>
-<div class="mt-2 text-xs text-slate-600"><span class="font-semibold text-slate-700">Bones:</span> ${e.bones.map(b=>b.split(" (")
-[0]).join(", ")}</div>
-<div class="mt-1 text-xs text-slate-600"><span class="font-semibold text-slate-700">Muscles:</span> ${e.muscles.map(b=>b.split(" 
-(")[0]).join(", ")}</div>
-<div class="mt-3 flex items-center justify-between text-xs">
-<span class="text-slate-500">${e.sets}×${e.reps} · hold ${e.hold}s · rest ${e.rest}s</span>
-<button onclick="openDetail(${e.id})" class="text-teal-700 font-semibold">Details →</button>
-</div>
-</article>`;
-}
-function detailHTML(e){
-return `<h4 class="font-semibold text-sm text-slate-700 mt-3">Step-by-step</h4>
-<ol class="list-decimal pl-5 text-sm space-y-1 mt-1">${e.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
-<h4 class="font-semibold text-sm text-slate-700 mt-3">Form cues</h4>
-<ul class="text-sm space-y-1 mt-1">${e.cues.map(c=>`<li class="flex gap-2"><span class="text-teal-600">✔</span>${c}
-</li>`).join("")}</ul>`;
-}
-function openDetail(id){
-const e = EX.find(x=>x.id===id), r = regionOf(e.region);
-$("modal-body").innerHTML = `
-<div class="flex justify-between items-start">
-<div><div class="text-xs text-slate-500">${r.icon} ${r.name} · ${e.level}</div><h2 class="font-bold text-xl">${e.name}</h2></div>
-<button onclick="closeModal()" class="text-slate-400 text-2xl leading-none">×</button>
-</div>
-<div class="flex flex-wrap gap-1 mt-2">${e.moves.map(m=>`<span class="chip bg-teal-50 text-teal-800 border border-teal
-100">${m}</span>`).join("")}</div>
-<div class="grid grid-cols-2 gap-3 mt-3 text-xs">
-<div class="bg-slate-50 rounded-lg p-2"><div class="font-semibold text-slate-700 mb-1">Bones / 
-joints</div>${e.bones.map(b=>`<div>• ${b}</div>`).join("")}<div class="mt-1 text-slate-500 italic">${r.joints}</div></div>
-<div class="bg-slate-50 rounded-lg p-2"><div class="font-semibold text-slate-700 mb-1">Target 
-muscles</div>${e.muscles.map(b=>`<div>• ${b}</div>`).join("")}</div>
-</div>
-${detailHTML(e)}
-<div class="mt-3 text-xs bg-slate-50 rounded-lg p-2 text-slate-600">Suggested dosage: <b>${e.sets} sets × ${e.reps} reps</b>, hold 
-${e.hold}s, rest ${e.rest}s. Adjust to pain-free tolerance.</div>
-<div class="mt-3 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">⚠ Stop if you feel 
-sharp/radiating pain, numbness, tingling, or dizziness.</div>
-<button onclick="addToRoutine(${e.id});closeModal()" class="mt-4 w-full bg-teal-700 text-white rounded-xl py-3 font-semibold">+ 
-Add to Routine</button>`;
-$("modal").classList.remove("hidden");
-}
-function closeModal(){ $("modal").classList.add("hidden"); }
-/* ================= ROUTINE ================= */
-function saveRoutine(){ localStorage.setItem(LS.routine, JSON.stringify(routine)); localStorage.setItem(LS.mode, getMode()); 
-renderRoutine(); }
-function getMode(){ return document.querySelector('input[name=mode]:checked').value; }
-function addToRoutine(id){
-if (routine.some(x=>x.id===id)) { toast("Already in routine"); return; }
-const e = EX.find(x=>x.id===id);
-routine.push({ id, sets:e.sets, reps:e.reps, hold:e.hold, rest:e.rest });
-saveRoutine(); render(); toast(`Added: ${e.name}`);
-}
-function removeFromRoutine(i){ routine.splice(i,1); saveRoutine(); render(); }
-function moveItem(i,d){ const j=i+d; if(j<0||j>=routine.length) return; [routine[i],routine[j]]=[routine[j],routine[i]]; saveRoutine(); }
-function clearRoutine(){ if(!routine.length) return; if(confirm("Clear the whole routine?")){ routine=[]; saveRoutine(); render(); } }
-function updateParam(i,k,v){ routine[i][k]=Math.max(k==='rest'?0:1, parseInt(v)||0); localStorage.setItem(LS.routine, 
-JSON.stringify(routine)); }
-function renderRoutine(){
-$("routine-count").textContent = `${routine.length} exercise${routine.length===1?'':'s'}`;
-const b = $("nav-badge"); b.textContent = routine.length; b.classList.toggle("hidden", !routine.length);
-$("btn-start-workout").disabled = !routine.length;
-const single = getMode()==="single";
-if(!routine.length){ $("routine-list").innerHTML = `<div class="text-center text-slate-500 text-sm py-8 border-2 border-dashed border
-slate-200 rounded-xl">Routine is empty.<br><button onclick="showView('library')" class="text-teal-700 font-semibold mt-1">Browse 
-the library →</button></div>`; return; }
-$("routine-list").innerHTML = routine.map((it,i)=>{ const e=EX.find(x=>x.id===it.id); const r=regionOf(e.region); return `
-<div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
-<div class="flex items-start gap-2">
-<div class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs flex items-center justify-center shrink-0 mt-0.5">${i+1}</div>
-<div class="flex-1 min-w-0">
-<div class="font-semibold text-sm leading-snug">${e.name}</div>
-<div class="text-[11px] text-slate-500">${r.icon} ${r.name} · ${e.moves.join(", ")}</div>
-</div>
-<div class="flex gap-1 shrink-0">
-<button onclick="moveItem(${i},-1)" class="w-7 h-7 rounded bg-white border text-slate-600">↑</button>
-<button onclick="moveItem(${i},1)" class="w-7 h-7 rounded bg-white border text-slate-600">↓</button>
-<button onclick="removeFromRoutine(${i})" class="w-7 h-7 rounded bg-white border text-red-600">✕</button>
-</div>
-</div>
-<div class="grid grid-cols-4 gap-2 mt-2 text-[11px]">
-${["sets","reps","hold","rest"].map(k=>`<label class="block"><span class="text-slate-500 capitalize">${k}${k==='hold'||k==='rest'?' 
-(s)':''}</span><input type="number" min="${k==='rest'?0:1}" value="${it[k]}" onchange="updateParam(${i},'${k}',this.value)" class="w
-full mt-0.5 rounded border border-slate-300 px-1.5 py-1 text-sm bg-white"></label>`).join("")}
-</div>
-${single?`<button onclick="startWorkout(${i})" class="mt-2 w-full text-xs bg-teal-700 text-white rounded-lg py-2 font-semibold">▶ 
-Start this exercise</button>`:""}
-</div>`; }).join("");
-}
-/* ================= TIMER ================= */
-const T = { active:false, idx:0, single:false, phase:"ready", set:1, rep:1, remaining:0, total:0, running:false, iv:null, items:[], startedAt:null, 
-completed:[] };
-function startWorkout(startIdx){
-if(!routine.length) return;
-T.single = getMode()==="single" || typeof startIdx==="number";
-T.items = T.single && typeof startIdx==="number" ? [routine[startIdx]] : routine.map(x=>({...x}));
-T.idx = 0; T.active = true; T.startedAt = Date.now(); T.completed = [];
-loadExercise(); showView("timer");
-}
-function cur(){ return T.items[T.idx]; }
-function loadExercise(){
-stopTick(); const it = cur(); const e = EX.find(x=>x.id===it.id); const r = regionOf(e.region);
-T.set=1; T.rep=1; T.phase="ready"; T.running=false; T.remaining=it.hold; T.total=it.hold;
-$("timer-empty").classList.add("hidden"); $("timer-active").classList.remove("hidden");
-$("t-progress").textContent = `Exercise ${T.idx+1} of ${T.items.length}${T.single?' · one-by-one':''}`;
-$("t-region").textContent = `${r.icon} ${r.name}`;
-$("t-name").textContent = e.name; $("t-move").textContent = e.moves.join(" · ");
-$("t-details").innerHTML = detailHTML(e);
-updateTimerUI();
-}
-function adj(k,d){ const it=cur(); it[k]=Math.max(k==='rest'?0:1,(it[k]||0)+d); const src=routine.find(x=>x.id===it.id); if(src){src[k]=it[k]; 
-localStorage.setItem(LS.routine, JSON.stringify(routine));} if(T.phase==="ready"){T.remaining=it.hold;T.total=it.hold;} updateTimerUI(); 
-}
-function updateTimerUI(){
-const it=cur();
-$("p-sets").textContent=it.sets; $("p-reps").textContent=it.reps; $("p-hold").textContent=it.hold; $("p-rest").textContent=it.rest;
-const labels = { ready:"Ready", hold:"Hold", rest:"Rest", done:"Complete" };
-$("t-phase").textContent = labels[T.phase];
-$("t-clock").textContent = String(Math.ceil(T.remaining)).padStart(2,"0");
-$("t-sub").textContent = T.phase==="done" ? "Exercise finished" : `Set ${T.set}/${it.sets} · Rep ${T.rep}/${it.reps}`;
-const ring = $("ring"); const frac = T.total? T.remaining/T.total : 0;
-ring.style.strokeDashoffset = 326.7*(1-frac);
-ring.setAttribute("stroke", T.phase==="rest" ? "#64748b" : T.phase==="done" ? "#16a34a" : "#0f766e");
-$("btn-toggle").textContent = T.running ? "⏸ Pause" : (T.phase==="ready" ? "▶ Start" : "▶ Resume");
-}
-function toggleTimer(){
-if(T.phase==="done"){ nextExercise(); return; }
-if(T.running){ stopTick(); T.running=false; }
-else { if(T.phase==="ready"){ T.phase="hold"; T.remaining=cur().hold; T.total=cur().hold; beep(880); } T.running=true; 
-T.iv=setInterval(tick,100); }
-updateTimerUI();
-}
-function stopTick(){ clearInterval(T.iv); T.iv=null; }
-function tick(){
-T.remaining -= 0.1;
-if(T.remaining<=0) nextStep(true);
-else updateTimerUI();
-}
-function nextStep(auto){
-const it=cur();
-if(T.phase==="ready"){ T.phase="hold"; T.remaining=it.hold; T.total=it.hold; }
-else if(T.phase==="hold"){
-if(T.rep<it.reps){ T.rep++; T.remaining=it.hold; T.total=it.hold; beep(660); }
-else if(T.set<it.sets){ T.set++; T.rep=1; T.phase="rest"; T.remaining=it.rest; T.total=it.rest; beep(440); if(it.rest===0) return 
-nextStep(auto); }
-else { finishExercise(); return; }
-}
-else if(T.phase==="rest"){ T.phase="hold"; T.remaining=it.hold; T.total=it.hold; beep(880); }
-else if(T.phase==="done"){ nextExercise(); return; }
-if(!auto && !T.running){ /* manual step while paused keeps paused */ }
-updateTimerUI();
-}
-function finishExercise(){
-stopTick(); T.running=false; T.phase="done"; T.remaining=0; T.total=1; beep(1040,0.3);
-if(!T.completed.includes(cur().id)) T.completed.push(cur().id);
-updateTimerUI();
-if(!T.single && T.idx < T.items.length-1){ setTimeout(()=>{ if(T.phase==="done"){ T.idx++; loadExercise(); toggleTimer(); } }, 2500); $("t
-sub").textContent="Next exercise in 3s…"; }
-else { $("t-sub").textContent="Workout complete — tap Finish & Log"; }
-}
-function resetTimer(){ loadExercise(); }
-function nextExercise(){ if(T.idx<T.items.length-1){ T.idx++; loadExercise(); } else { toast("End of routine — Finish & Log"); } }
-function prevExercise(){ if(T.idx>0){ T.idx--; loadExercise(); } }
-function finishWorkout(){
-stopTick(); T.running=false;
-const names = T.items.map(i=>EX.find(e=>e.id===i.id).name);
-const mins = Math.max(1, Math.round((Date.now()-T.startedAt)/60000));
-$("log-title").value = (T.single?"Exercise: ":"Routine: ") + (names.length>2 ? `${names[0]} +${names.length-1} more` : names.join(", 
-"));
-$("log-notes").value = `${T.completed.length}/${T.items.length} exercises completed · ~${mins} min`;
-T.active=false; $("timer-active").classList.add("hidden"); $("timer-empty").classList.remove("hidden");
-showView("log"); toast("Session ready to log");
-}
-let AC; function beep(f=880,d=0.12){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const 
-o=AC.createOscillator(), g=AC.createGain(); o.frequency.value=f; o.connect(g); g.connect(AC.destination); 
-g.gain.setValueAtTime(0.15,AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+d); o.start(); 
-o.stop(AC.currentTime+d);}catch(e){} }
-/* ================= LOG ================= */
-const pbV=$("pb-v"), paV=$("pa-v");
-function saveLog(ev){
-ev.preventDefault();
-logs.unshift({ ts:Date.now(), title:$("log-title").value.trim(), before:+$("log-before").value, after:+$("log-after").value, notes:$("log
-notes").value.trim() });
-logs = logs.slice(0,100);
-localStorage.setItem(LS.logs, JSON.stringify(logs));
-$("log-form").reset(); pbV.textContent="0"; paV.textContent="0";
-renderLogs(); toast("Session logged");
-}
-function deleteLog(i){ logs.splice(i,1); localStorage.setItem(LS.logs, JSON.stringify(logs)); renderLogs(); }
-function clearLogs(){ if(logs.length && confirm("Delete all log entries?")){ logs=[]; localStorage.setItem(LS.logs,"[]"); renderLogs(); } }
-function painColor(p){ return p<=3?"bg-green-100 text-green-800":p<=6?"bg-amber-100 text-amber-800":"bg-red-100 text-red-800"; }
-function renderLogs(){
-if(!logs.length){ $("log-list").innerHTML = `<div class="text-center text-slate-500 text-sm py-8 border-2 border-dashed border-slate
-200 rounded-xl">No sessions logged yet.</div>`; return; }
-const avg = (logs.slice(0,7).reduce((a,l)=>a+l.after,0)/Math.min(7,logs.length)).toFixed(1);
-$("log-list").innerHTML = `<div class="text-xs text-slate-500 mb-1">${logs.length} entr${logs.length===1?'y':'ies'} · avg post-session 
-pain (last 7): <b>${avg}/10</b></div>` +
-logs.map((l,i)=>{ const d=new Date(l.ts); const delta=l.after-l.before; return `
-<div class="bg-white border border-slate-200 rounded-xl p-3">
-<div class="flex justify-between items-start gap-2">
-<div class="min-w-0"><div class="font-semibold text-sm truncate">${esc(l.title)}</div><div class="text-[11px] text-slate
-500">${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})} · ${d.toLocaleTimeString([], {hour:'2
-digit',minute:'2-digit'})}</div></div>
-<button onclick="deleteLog(${i})" class="text-slate-400 hover:text-red-600 text-lg leading-none">×</button>
-</div>
-<div class="flex gap-2 mt-2 text-xs items-center">
-<span class="chip ${painColor(l.before)}">Before ${l.before}</span><span class="text-slate-400">→</span>
-<span class="chip ${painColor(l.after)}">After ${l.after}</span>
-<span class="ml-auto font-medium ${delta<0?'text-green-700':delta>0?'text-red-700':'text-slate-500'}">${delta>0?'+':''}${delta}
-</span>
-</div>
-${l.notes?`<p class="text-xs text-slate-600 mt-2">${esc(l.notes)}</p>`:""}
-${l.after>=7||delta>=3?`<p class="text-[11px] text-red-700 bg-red-50 border border-red-200 rounded p-1.5 mt-2">⚠ High or 
-increasing pain — reduce load and consider seeking clinical advice.</p>`:""}
-</div>`; }).join("");
-}
-/* ================= ANATOMY ================= */
-function renderAnatomy(){
-$("anatomy-list").innerHTML = `<p class="text-xs text-slate-500">Regional quick-reference: bones, joints, key muscles and the 
-primary movements available at each region. Tap a region to expand.</p>` +
-REGIONS.map(r=>{ const exs=EX.filter(e=>e.region===r.id); const moves=[...new Set(exs.flatMap(e=>e.moves))]; return `
-<details class="bg-white rounded-2xl border border-slate-200 shadow-sm">
-<summary class="p-4 cursor-pointer flex items-center gap-3"><span class="text-2xl">${r.icon}</span><div class="flex-1"><div 
-class="font-semibold">${r.name}</div><div class="text-[11px] text-slate-500">${exs.length} exercises · ${r.bones.length} bones · 
-${r.muscles.length} muscle groups</div></div><span class="text-slate-400">▾</span></summary>
-<div class="px-4 pb-4 text-sm space-y-3">
-<div><div class="font-semibold text-xs text-slate-500 uppercase tracking-wide">Bones</div><div class="flex flex-wrap gap-1 mt
-1">${r.bones.map(b=>`<span class="chip bg-slate-100 text-slate-700">${b}</span>`).join("")}</div></div>
-<div><div class="font-semibold text-xs text-slate-500 uppercase tracking-wide">Joints</div><p class="mt-1 text-slate
-700">${r.joints}</p></div>
-<div><div class="font-semibold text-xs text-slate-500 uppercase tracking-wide">Key muscles</div><div class="flex flex-wrap 
-gap-1 mt-1">${r.muscles.map(m=>`<span class="chip bg-teal-50 text-teal-800 border border-teal-100">${m}</span>`).join("")}</div>
-</div>
-<div><div class="font-semibold text-xs text-slate-500 uppercase tracking-wide">Primary movements</div><div class="flex flex
-wrap gap-1 mt-1">${moves.map(m=>`<span class="chip bg-slate-800 text-white">${m}</span>`).join("")}</div></div>
-<button onclick="setRegion('${r.id}');showView('library')" class="w-full text-xs bg-teal-700 text-white rounded-lg py-2 font
-semibold">View ${r.name} exercises →</button>
-</div>
-</details>`; }).join("");
-}
-/* ================= NAV ================= */
-function showView(v){
-currentView=v;
-document.querySelectorAll(".view").forEach(s=>s.classList.add("hidden"));
-$("view-"+v).classList.remove("hidden");
-document.querySelectorAll(".nav").forEach(b=>{ const on=b.dataset.nav===v; b.classList.toggle("text-teal-700",on); 
-b.classList.toggle("text-slate-500",!on); });
-if(v==="routine") renderRoutine(); if(v==="log") renderLogs();
-window.scrollTo({top:0});
-}
-function openDisclaimer(){ $("disclaimer").classList.remove("hidden"); }
-function closeDisclaimer(){ $("disclaimer").classList.add("hidden"); localStorage.setItem(LS.ack,"1"); }
-/* ================= INIT ================= */
-(function init(){
-const m = localStorage.getItem(LS.mode); if(m) document.querySelector(`input[name=mode][value=${m}]`).checked = true;
-buildFilters(); render(); renderRoutine(); renderLogs(); renderAnatomy(); showView("library");
-if(!localStorage.getItem(LS.ack)) openDisclaimer();
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeModal(); closeDisclaimer(); } });
-})();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-window.addEventListener('load', () => {
-navigator.serviceWorker.register('./sw.js').catch((err) => {
-console.log('SW registration failed:', err);
-});
-});
-}
-</script>
+      `).join('');
+    }
+
+    function renderAnatomy() {
+      document.getElementById('anatomyBody').innerHTML = anatomyDB.map(row => `
+        <tr>
+          <td style="font-weight:700; color: var(--accent);">${row.joint}</td>
+          <td>${row.movement}</td>
+          <td>${row.plane}</td>
+          <td style="color: #80cbc4; font-weight:600;">${row.rom}</td>
+          <td style="color: var(--text-muted);">${row.muscles}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
 </body>
 </html>
