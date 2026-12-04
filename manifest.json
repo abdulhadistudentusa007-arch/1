@@ -1,19 +1,19 @@
 {
-  "name": "Rehab Track Full Body - Clinical Disorders, Physio & Anatomy Reference",
-  "short_name": "Rehab Track",
-  "description": "Complete Physiotherapy Disorders, Clinical & Everyday Symptom Search, Structured Treatment Plans, 2D Movement Guides & Video Tutorials.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f1f5f9",
-  "theme_color": "#0f766e",
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "RehabTrack",
+"short_name": "RehabTrack",
+"description": "Physio, Joint Movement & Anatomy Reference",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"background_color": "#ffffff",
+"theme_color": "#0b3b75",
+"icons": [
+{
+"src": "icon-192.png",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+}
+]
 }
