@@ -1,7 +1,7 @@
 {
   "name": "Rehab Track Full Body - Clinical Disorders, Physio & Anatomy Reference",
   "short_name": "Rehab Track",
-  "description": "Complete Physiotherapy Disorders divided into Acute, Sub-Acute & Chronic stages with Week-by-Week Treatment Plans, 2D Movement Guides & Video Tutorials.",
+  "description": "Complete Physiotherapy Disorders, Clinical & Everyday Symptom Search, Structured Treatment Plans, 2D Movement Guides & Video Tutorials.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
